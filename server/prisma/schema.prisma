@@ -1,0 +1,280 @@
+// SplitSelf database. SQLite, one file under ./data (see DATABASE_URL in .env.example).
+// Amounts are integers in the currency's minor unit (cents).
+
+generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+}
+
+datasource db {
+    provider = "sqlite"
+}
+
+/// People are created by the admin page (/admin), never by the app.
+model User {
+    id                  Int                  @id @default(autoincrement())
+    username            String               @unique
+    name                String?
+    /// scrypt hash, see src/server/password.ts
+    passwordHash        String
+    currency            String               @default("USD")
+    /// Set when the admin removed the person. The row stays, so expenses and balances they share
+    /// with others stay intact, but they can't sign in or be added to anything new.
+    deletedAt           DateTime?
+    createdAt           DateTime             @default(now())
+    sessions            Session[]
+    groups              Group[]              @relation("GroupCreatedBy")
+    defaultSplitGroups  Group[]              @relation("GroupDefaultSplitBy")
+    archivedGroups      Group[]              @relation("GroupArchivedBy")
+    associatedGroups    GroupUser[]
+    expenseParticipants ExpenseParticipant[]
+    expenseNotes        ExpenseNote[]
+    userBalances        Balance[]            @relation("UserBalance")
+    friendBalances      Balance[]            @relation("FriendBalance")
+    groupUserBalances   GroupBalance[]       @relation("GroupUserBalance")
+    groupFriendBalances GroupBalance[]       @relation("GroupFriendBalance")
+    paidExpenses        Expense[]            @relation("PaidByUser")
+    addedExpenses       Expense[]            @relation("AddedByUser")
+    deletedExpenses     Expense[]            @relation("DeletedByUser")
+    updatedExpenses     Expense[]            @relation("UpdatedByUser")
+    friendships         Friendship[]         @relation("UserFriendships")
+    friendOf            Friendship[]         @relation("FriendFriendships")
+    recurringExpenses   RecurringExpense[]
+    devicePushTokens    DevicePushToken[]
+}
+
+/// A signed-in app. The app sends the token as `Authorization: Bearer <token>`; only its SHA-256
+/// is stored.
+model Session {
+    id               String            @id @default(cuid())
+    tokenHash        String            @unique
+    userId           Int
+    createdAt        DateTime          @default(now())
+    lastUsedAt       DateTime          @default(now())
+    user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+    devicePushTokens DevicePushToken[]
+
+    @@index([userId])
+}
+
+model Balance {
+    userId    Int
+    currency  String
+    friendId  Int
+    amount    Int
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    user      User     @relation(name: "UserBalance", fields: [userId], references: [id], onDelete: Cascade)
+    friend    User     @relation(name: "FriendBalance", fields: [friendId], references: [id], onDelete: Cascade)
+
+    @@id([userId, currency, friendId])
+}
+
+model Friendship {
+    userId    Int
+    friendId  Int
+    createdAt DateTime @default(now())
+    user      User     @relation(name: "UserFriendships", fields: [userId], references: [id], onDelete: Cascade)
+    friend    User     @relation(name: "FriendFriendships", fields: [friendId], references: [id], onDelete: Cascade)
+
+    @@id([userId, friendId])
+    @@index([friendId])
+}
+
+model Group {
+    id                 Int                @id @default(autoincrement())
+    publicId           String             @unique
+    name               String
+    userId             Int
+    defaultCurrency    String             @default("USD")
+    createdAt          DateTime           @default(now())
+    updatedAt          DateTime           @updatedAt
+    /// Applied to new expenses in the group. Shares are a JSON object of user id to share.
+    defaultSplitType   SplitType?
+    defaultSplitShares Json?
+    defaultSplitById   Int?
+    defaultSplitAt     DateTime?
+    /// Archived groups are hidden from lists and pickers and read-only. Nothing in them is erased.
+    archivedAt         DateTime?
+    archivedById       Int?
+    createdBy          User               @relation("GroupCreatedBy", fields: [userId], references: [id], onDelete: Cascade)
+    defaultSplitBy     User?              @relation("GroupDefaultSplitBy", fields: [defaultSplitById], references: [id], onDelete: SetNull)
+    archivedBy         User?              @relation("GroupArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
+    groupUsers         GroupUser[]
+    expenses           Expense[]
+    groupBalances      GroupBalance[]
+    recurringExpenses  RecurringExpense[]
+}
+
+model GroupUser {
+    groupId Int
+    userId  Int
+    user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+    group   Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+    @@id([groupId, userId])
+}
+
+model GroupBalance {
+    groupId   Int
+    currency  String
+    userId    Int
+    firendId  Int
+    amount    Int
+    updatedAt DateTime @updatedAt
+    group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    user      User     @relation(name: "GroupUserBalance", fields: [userId], references: [id], onDelete: Cascade)
+    friend    User     @relation(name: "GroupFriendBalance", fields: [firendId], references: [id], onDelete: Cascade)
+
+    @@id([groupId, currency, firendId, userId])
+    @@index([currency, userId, firendId])
+}
+
+enum SplitType {
+    EQUAL
+    PERCENTAGE
+    EXACT
+    SHARE
+    ADJUSTMENT
+    SETTLEMENT
+}
+
+model Expense {
+    id                          String                 @id @default(cuid())
+    paidBy                      Int
+    addedBy                     Int
+    name                        String
+    category                    String
+    amount                      Int
+    splitType                   SplitType              @default(EQUAL)
+    expenseDate                 DateTime               @default(now())
+    createdAt                   DateTime               @default(now())
+    updatedAt                   DateTime               @updatedAt
+    currency                    String
+    groupId                     Int?
+    deletedAt                   DateTime?
+    deletedBy                   Int?
+    updatedBy                   Int?
+    settlementAllocationVersion Int?
+    /// The rule this expense was repeated by, and the local date it stands for (UTC midnight).
+    recurringId                 Int?
+    occurrenceDate              DateTime?
+    group                       Group?                 @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    paidByUser                  User                   @relation(name: "PaidByUser", fields: [paidBy], references: [id], onDelete: Cascade)
+    addedByUser                 User                   @relation(name: "AddedByUser", fields: [addedBy], references: [id], onDelete: Cascade)
+    deletedByUser               User?                  @relation(name: "DeletedByUser", fields: [deletedBy], references: [id], onDelete: Cascade)
+    updatedByUser               User?                  @relation(name: "UpdatedByUser", fields: [updatedBy], references: [id], onDelete: SetNull)
+    expenseParticipants         ExpenseParticipant[]
+    expenseNotes                ExpenseNote[]
+    settlementAllocations       SettlementAllocation[]
+    recurring                   RecurringExpense?      @relation(fields: [recurringId], references: [id], onDelete: SetNull)
+
+    @@unique([recurringId, occurrenceDate])
+    @@index([groupId])
+    @@index([paidBy])
+}
+
+enum RecurringFrequency {
+    DAILY
+    WEEKLY
+    MONTHLY
+    LAST_DAY_OF_MONTH
+    YEARLY
+}
+
+enum RecurringStatus {
+    ACTIVE
+    PAUSED
+    STOPPED
+}
+
+/// Repeats an expense on a preset schedule. Each occurrence copies the latest one not deleted.
+model RecurringExpense {
+    id                 Int                @id @default(autoincrement())
+    frequency          RecurringFrequency
+    /// The creator's IANA time zone, in which dates start.
+    timezone           String
+    /// Local dates (stored as UTC midnight): the expense it was set up on, which the schedule
+    /// counts from, and the next occurrence.
+    startDate          DateTime
+    nextOccurrenceDate DateTime
+    /// When the next occurrence is due (the start of that local day).
+    nextOccurrenceAt   DateTime
+    status             RecurringStatus    @default(ACTIVE)
+    statusReason       String?
+    /// The occurrence the next one copies, and everyone in it (payer and zero shares included), as
+    /// a JSON array of user ids. Kept without relations, so removing someone can't silently change
+    /// them.
+    templateExpenseId  String?
+    templateUserIds    Json               @default("[]")
+    groupId            Int?
+    /// Null once their account is removed, which stops the rule.
+    createdById        Int?
+    createdAt          DateTime           @default(now())
+    updatedAt          DateTime           @updatedAt
+    group              Group?             @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    createdBy          User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
+    occurrences        Expense[]
+
+    @@index([status, nextOccurrenceAt])
+    @@index([groupId])
+}
+
+model SettlementAllocation {
+    settlementExpenseId String
+    /// Kept without a relation so deleting a settled group does not erase settlement provenance.
+    groupId             Int
+    currency            String
+    userId              Int
+    friendId            Int
+    amount              Int
+    createdAt           DateTime @default(now())
+    settlementExpense   Expense  @relation(fields: [settlementExpenseId], references: [id], onDelete: Cascade)
+
+    @@id([settlementExpenseId, groupId, currency, friendId, userId])
+    @@index([groupId, currency, friendId, userId])
+}
+
+model ExpenseParticipant {
+    expenseId String
+    userId    Int
+    /// What this person is owed (positive) or owes (negative) on the expense: paid minus share.
+    amount    Int
+    /// What this person paid, only for expenses paid by several people (0 for those who paid
+    /// nothing). Null on single-payer expenses, where `Expense.paidBy` paid the whole amount.
+    paid      Int?
+    user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    expense   Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+    @@id([expenseId, userId])
+    @@index([userId])
+}
+
+model ExpenseNote {
+    id          String   @id @default(cuid())
+    expenseId   String
+    note        String
+    createdById Int
+    createdAt   DateTime @default(now())
+    createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+    expense     Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+}
+
+/// Expo push tokens of the app, one per installation.
+model DevicePushToken {
+    id         Int      @id @default(autoincrement())
+    userId     Int
+    token      String   @unique
+    /// `ios` or `android`
+    platform   String
+    deviceName String?
+    /// The app session that registered it, so the token goes when that session ends
+    sessionId  String?
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+    user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    session    Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([sessionId])
+}

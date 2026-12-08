@@ -1,0 +1,49 @@
+{
+  "name": "splitself-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "prisma migrate deploy && tsx watch --env-file-if-exists=.env src/index.ts",
+    "start": "prisma migrate deploy && tsx --env-file-if-exists=.env src/index.ts",
+    "generate": "prisma generate",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@trpc/server": "10.45.4",
+    "date-fns": "3.6.0",
+    "expo-server-sdk": "8.0.0",
+    "prisma": "7.10.1",
+    "superjson": "2.2.7",
+    "tsx": "4.23.15",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "i18next": "26.7.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "better-sqlite3",
+      "esbuild",
+      "prisma"
+    ]
+  },
+  "packageManager": "pnpm@10.32.0"
+}

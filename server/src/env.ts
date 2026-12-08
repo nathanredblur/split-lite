@@ -1,0 +1,31 @@
+/** Server settings, read once from the environment. See .env.example for what each one does. */
+
+const read = (name: string) => process.env[name]?.trim() || undefined;
+
+const readAdminPassword = () => {
+  const value = read('ADMIN_PASSWORD');
+  if (!value || value.length < 12) {
+    throw new Error(
+      'ADMIN_PASSWORD is missing or shorter than 12 characters. Set it in .env: it protects the ' +
+        'admin page (/admin) where accounts are created.',
+    );
+  }
+  return value;
+};
+
+const readPort = () => {
+  const port = Number(read('PORT') ?? '3000');
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+    throw new Error(`PORT must be a number between 1 and 65535, got "${read('PORT')}".`);
+  }
+  return port;
+};
+
+export const env = {
+  NODE_ENV: read('NODE_ENV') ?? 'development',
+  PORT: readPort(),
+  DATABASE_URL: read('DATABASE_URL') ?? 'file:./data/splitself.db',
+  ADMIN_PASSWORD: readAdminPassword(),
+  /** Optional: only needed if push security is turned on in the Expo account. */
+  EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN'),
+};

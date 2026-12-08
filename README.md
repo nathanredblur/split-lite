@@ -1,0 +1,74 @@
+# SplitSelf
+
+Una app para dividir gastos con amigos, con tu propio servidor. Es una versión simplificada de
+[SplitPro](https://github.com/oss-apps/split-pro): la app móvil de
+[split-pro-cloud](https://github.com/oss-apps/split-pro-cloud/tree/main/mobile) apuntando a un
+backend mínimo que tú alojas.
+
+- `server/`: API tRPC (Node 22 + Prisma + SQLite) y una página de administración para crear cuentas.
+- `mobile/`: la app de iOS y Android (Expo). Al iniciar sesión pides la dirección del servidor, el
+  usuario y la contraseña.
+
+No hay registro público: el administrador crea las cuentas desde `/admin`, como en
+[openGym](https://github.com/DuarteSantos8/openGym).
+
+## Servidor con Docker
+
+```sh
+echo 'ADMIN_PASSWORD=una-contraseña-larga' > .env   # 12 caracteres o más
+docker compose up -d --build
+```
+
+El servidor queda en `http://localhost:3000` y la base de datos en `./data/splitself.db`. Abre
+`http://localhost:3000/admin` (cualquier usuario y la `ADMIN_PASSWORD`) para crear cuentas,
+cambiar contraseñas o quitar usuarios.
+
+Para usarlo desde un teléfono, ponlo detrás de un proxy con HTTPS (Caddy, Traefik, nginx…). Las
+versiones de la app que se publican solo se conectan a servidores `https://`; `http://` funciona
+únicamente en builds de desarrollo, contra tu red local.
+
+## Servidor sin Docker
+
+```sh
+cd server
+cp .env.example .env      # y cambia ADMIN_PASSWORD
+pnpm install              # también genera el cliente de Prisma
+pnpm start                # aplica las migraciones y arranca
+```
+
+`pnpm dev` arranca con recarga automática. Variables (ver `server/.env.example`):
+
+| Variable            | Para qué                                                          |
+| ------------------- | ----------------------------------------------------------------- |
+| `ADMIN_PASSWORD`    | Protege `/admin`. Obligatoria, 12 caracteres o más.               |
+| `PORT`              | Puerto, `3000` por defecto.                                       |
+| `DATABASE_URL`      | Archivo SQLite, `file:./data/splitself.db` por defecto.           |
+| `EXPO_ACCESS_TOKEN` | Opcional: solo si activas la seguridad de push en tu cuenta Expo. |
+
+Rutas: `/api/trpc/*` (la API de la app), `/admin` (cuentas) y `/health`.
+
+Comprobaciones: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`.
+
+## App móvil
+
+```sh
+cd server && pnpm install   # la app usa el código compartido y los tipos generados del servidor
+cd ../mobile && pnpm install
+npx expo run:ios            # o run:android; Expo Go no sirve, usa módulos nativos
+```
+
+En la pantalla de inicio escribe la dirección del servidor (por ejemplo
+`https://splitself.midominio.com`), tu usuario y tu contraseña. Más detalles en
+[mobile/README.md](mobile/README.md).
+
+Las notificaciones push necesitan un proyecto de EAS: ejecuta `npx eas-cli@latest init` en
+`mobile/` y define `EAS_PROJECT_ID` al compilar. Sin él la app funciona, pero sin notificaciones.
+
+## Qué cambia respecto a SplitPro
+
+- Usuario y contraseña en lugar de email, Google o Apple. Se añade a amigos por su nombre de usuario.
+- Sin fotos de recibos, sin formulario de comentarios y sin borrar la cuenta desde la app (eso lo
+  hace el administrador).
+- Sin la web: solo la app móvil, la API y la página de administración.
+- Se mantienen grupos, saldos, liquidaciones, varios pagadores, gastos recurrentes y
+  notificaciones push.

@@ -1,0 +1,524 @@
+import { SplitType } from '~/generated/prisma/client';
+import { TRPCError } from '@trpc/server';
+import { type TransactionClient, db } from '~/server/db';
+import {
+  type PayerInput,
+  type StoredParticipant,
+  getBalanceRows,
+  getStoredPayers,
+  isMultiPayer,
+  normalizePayers,
+  toStoredParticipants,
+} from '~/utils/multiPayer';
+import { toFixedNumber, toInteger } from '~/utils/numbers';
+import { InvalidExpenseError, assertGroupSettlement } from '~/utils/splits';
+import { captureSettlementAllocations, restoreSettlementAllocations } from './balanceProjection';
+import { runBalanceTransaction } from './balanceTransaction';
+import { assertGroupNotArchived } from './groupArchiveGuard';
+import {
+  sendExpensePushNotification,
+  sendRecurringStatusPushNotification,
+} from './notificationService';
+import {
+  type RecurrenceInput,
+  assertCanChangeRecurrence,
+  createRecurringRule,
+  getRuleIdOfExpense,
+  onOccurrenceDeleted,
+  setExpenseRecurrence,
+  setRuleTemplate,
+  syncRuleTemplate,
+} from './recurringService';
+
+export type ExpenseInput = {
+  paidBy: number;
+  name: string;
+  category: string;
+  amount: number;
+  splitType: SplitType;
+  currency: string;
+  participants: { userId: number; amount: number }[];
+  currentUserId: number;
+  expenseDate: Date;
+  /** Who paid how much, for an expense paid by several people. Omitted: `paidBy` paid it all. */
+  payers?: PayerInput[] | undefined;
+};
+
+const SETTLEMENT_ALLOCATION_VERSION = 1;
+
+const toBadRequest = <T>(validate: () => T) => {
+  try {
+    return validate();
+  } catch (error) {
+    if (error instanceof InvalidExpenseError) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: error.message });
+    }
+    throw error;
+  }
+};
+
+/** The payers sent with an expense, in cents, or null when one person paid it all. */
+const getInputPayers = (input: ExpenseInput) =>
+  toBadRequest(() =>
+    normalizePayers(
+      input.amount,
+      input.paidBy,
+      input.participants.map((participant) => participant.userId),
+      input.payers,
+    ),
+  );
+
+const getBalancedParticipants = (groupId: number | null, input: ExpenseInput) =>
+  toBadRequest(() => {
+    // Personal settlements keep accepting any sign and are normalized below. Group settlements are
+    // new, so they must already have the canonical shape.
+    if (null !== groupId && SplitType.SETTLEMENT === input.splitType) {
+      assertGroupSettlement(input.amount, input.paidBy, input.participants);
+    }
+
+    return toStoredParticipants({
+      amount: input.amount,
+      paidBy: input.paidBy,
+      participants: input.participants,
+      payers: getInputPayers(input),
+      splitType: input.splitType,
+    });
+  });
+
+const REPEATING_MULTI_PAYER_MESSAGE = 'Repeating expenses can only have one payer for now';
+
+const isStoredMultiPayer = async (tx: TransactionClient, expenseId: string) =>
+  0 < (await tx.expenseParticipant.count({ where: { expenseId, paid: { not: null } } }));
+
+/**
+ * Applies (direction 1) or reverts (direction -1) an expense on the precomputed balances.
+ * Each pair is written as a mirrored row on both sides so `Balance` and `GroupBalance` stay
+ * antisymmetric.
+ */
+const updateBalances = async (
+  tx: TransactionClient,
+  {
+    groupId,
+    paidBy,
+    currency,
+    participants,
+  }: {
+    groupId: number | null;
+    paidBy: number;
+    currency: string;
+    participants: { userId: number; amount: number }[];
+  },
+  direction: 1 | -1,
+) => {
+  // With several payers too, everything goes through `paidBy`, the primary payer: see multiPayer.ts.
+  const rows = getBalanceRows(paidBy, participants, direction);
+
+  await Promise.all(
+    rows.map((row) =>
+      tx.balance.upsert({
+        where: {
+          userId_currency_friendId: { userId: row.userId, currency, friendId: row.friendId },
+        },
+        create: { userId: row.userId, currency, friendId: row.friendId, amount: row.amount },
+        update: { amount: { increment: row.amount } },
+      }),
+    ),
+  );
+
+  if (null === groupId) {
+    return;
+  }
+
+  await Promise.all(
+    rows.map((row) =>
+      tx.groupBalance.upsert({
+        where: {
+          groupId_currency_firendId_userId: {
+            groupId,
+            currency,
+            userId: row.userId,
+            firendId: row.friendId,
+          },
+        },
+        create: {
+          groupId,
+          currency,
+          userId: row.userId,
+          firendId: row.friendId,
+          amount: row.amount,
+        },
+        update: { amount: { increment: row.amount } },
+      }),
+    ),
+  );
+};
+
+/** Whether an edit leaves the money exactly as it is. No payers means one person paid it all. */
+const hasSameFinancialEffect = (
+  expense: {
+    amount: number;
+    currency: string;
+    paidBy: number;
+    splitType: SplitType;
+    expenseParticipants: StoredParticipant[];
+  },
+  input: ExpenseInput,
+) => {
+  const participants = input.participants.map((participant) => ({
+    userId: participant.userId,
+    amount: toInteger(participant.amount),
+  }));
+
+  let inputPayers;
+  try {
+    inputPayers = getInputPayers(input);
+  } catch {
+    // Invalid payers are reported by the full validation of the edit.
+    return false;
+  }
+  const storedPayers = getStoredPayers(expense.expenseParticipants);
+  if (JSON.stringify(inputPayers) !== JSON.stringify(storedPayers)) {
+    return false;
+  }
+
+  if (
+    expense.amount !== toInteger(input.amount) ||
+    expense.currency !== input.currency ||
+    expense.paidBy !== input.paidBy ||
+    expense.splitType !== input.splitType ||
+    expense.expenseParticipants.length !== participants.length
+  ) {
+    return false;
+  }
+
+  const oldAmounts = new Map(
+    expense.expenseParticipants.map((participant) => [participant.userId, participant.amount]),
+  );
+  return participants.every(
+    (participant) => oldAmounts.get(participant.userId) === participant.amount,
+  );
+};
+
+/**
+ * Adds an expense and applies it to the balances, inside a balance transaction. Recurring
+ * occurrences are added through here too, so they change balances exactly like a manual add.
+ * Send the notification once the transaction has committed.
+ */
+export const insertExpense = async (
+  tx: TransactionClient,
+  groupId: number | null,
+  input: ExpenseInput,
+  occurrence?: { recurringId: number; occurrenceDate: Date },
+) => {
+  await assertGroupNotArchived(tx, groupId);
+  const participants = getBalancedParticipants(groupId, input);
+  if (occurrence && isMultiPayer(participants)) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: REPEATING_MULTI_PAYER_MESSAGE });
+  }
+  // Only personal settlements clear group balances, so only they track allocations.
+  const tracksAllocations = SplitType.SETTLEMENT === input.splitType && null === groupId;
+
+  const expense = await tx.expense.create({
+    data: {
+      groupId,
+      paidBy: input.paidBy,
+      name: input.name,
+      category: input.category,
+      amount: toInteger(input.amount),
+      splitType: input.splitType,
+      currency: input.currency,
+      expenseParticipants: { create: participants },
+      addedBy: input.currentUserId,
+      expenseDate: input.expenseDate,
+      settlementAllocationVersion: tracksAllocations ? SETTLEMENT_ALLOCATION_VERSION : null,
+      recurringId: occurrence?.recurringId,
+      occurrenceDate: occurrence?.occurrenceDate,
+    },
+  });
+
+  await updateBalances(
+    tx,
+    { groupId, paidBy: input.paidBy, currency: input.currency, participants },
+    1,
+  );
+
+  // A personal settlement that clears a pair also clears their group balances, and records
+  // what it cleared so editing or deleting the settlement can put it back.
+  if (tracksAllocations) {
+    await captureSettlementAllocations(
+      tx,
+      expense.id,
+      input.paidBy,
+      participants.map((participant) => participant.userId),
+      input.currency,
+    );
+  }
+
+  return expense;
+};
+
+const createExpense = async (
+  groupId: number | null,
+  input: ExpenseInput,
+  recurrence?: RecurrenceInput,
+) => {
+  const expense = await runBalanceTransaction(async (tx) => {
+    const occurrence = recurrence
+      ? await createRecurringRule(
+          tx,
+          { groupId, expenseDate: input.expenseDate, splitType: input.splitType },
+          recurrence,
+          input.currentUserId,
+        )
+      : undefined;
+    const expense = await insertExpense(tx, groupId, input, occurrence);
+    if (occurrence) {
+      await setRuleTemplate(tx, occurrence.recurringId, expense.id);
+    }
+    return expense;
+  });
+
+  sendExpensePushNotification(expense.id).catch(console.error);
+  return expense;
+};
+
+export const createGroupExpense = (
+  groupId: number,
+  input: ExpenseInput,
+  recurrence?: RecurrenceInput,
+) => createExpense(groupId, input, recurrence);
+
+export const addUserExpense = (input: ExpenseInput, recurrence?: RecurrenceInput) =>
+  createExpense(null, input, recurrence);
+
+export async function deleteExpense(expenseId: string, deletedBy: number) {
+  const deleted = await runBalanceTransaction(async (tx) => {
+    await getRuleIdOfExpense(tx, expenseId);
+    const expense = await tx.expense.findUnique({
+      where: { id: expenseId },
+      include: { expenseParticipants: true },
+    });
+
+    if (!expense) {
+      throw new TRPCError({ code: 'NOT_FOUND', message: 'Expense not found' });
+    }
+
+    // Deleting twice must never revert the balances twice.
+    if (expense.deletedAt) {
+      return { deleted: false };
+    }
+    await assertGroupNotArchived(tx, expense.groupId);
+
+    const { count } = await tx.expense.updateMany({
+      where: { id: expenseId, deletedAt: null },
+      data: { deletedBy, deletedAt: new Date() },
+    });
+
+    if (0 === count) {
+      return { deleted: false };
+    }
+
+    const changedRuleId = await onOccurrenceDeleted(tx, expense);
+    await restoreSettlementAllocations(tx, expenseId);
+    await updateBalances(
+      tx,
+      {
+        groupId: expense.groupId,
+        paidBy: expense.paidBy,
+        currency: expense.currency,
+        participants: expense.expenseParticipants,
+      },
+      -1,
+    );
+
+    return { deleted: true, changedRuleId };
+  });
+
+  if (deleted.deleted) {
+    sendExpensePushNotification(expenseId).catch(console.error);
+  }
+  if (deleted.changedRuleId) {
+    sendRecurringStatusPushNotification(deleted.changedRuleId).catch(console.error);
+  }
+}
+
+/** Saves an edit and moves the balances from the old version to the new one. */
+const updateExpense = async (tx: TransactionClient, expenseId: string, input: ExpenseInput) => {
+  const { paidBy, name, category, amount, splitType, currency, currentUserId, expenseDate } = input;
+
+  const expense = await tx.expense.findUnique({
+    where: { id: expenseId },
+    include: { expenseParticipants: true },
+  });
+
+  if (!expense) {
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'Expense not found' });
+  }
+  if (expense.deletedAt) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: 'Deleted expenses cannot be edited' });
+  }
+  await assertGroupNotArchived(tx, expense.groupId);
+
+  // Renaming or changing the date or category never touches balances, so it must work for old
+  // expenses that would not pass today's validations.
+  if (hasSameFinancialEffect(expense, input)) {
+    await tx.expense.update({
+      where: { id: expenseId },
+      data: { name, category, expenseDate, updatedBy: currentUserId },
+    });
+    return { id: expenseId };
+  }
+
+  const newParticipants = getBalancedParticipants(expense.groupId, input);
+  if (null !== expense.recurringId && isMultiPayer(newParticipants)) {
+    throw new TRPCError({ code: 'BAD_REQUEST', message: REPEATING_MULTI_PAYER_MESSAGE });
+  }
+  const isSettlement = SplitType.SETTLEMENT === splitType;
+  // Settlements created before allocations existed keep their original semantics: they only
+  // ever change `Balance`, never `GroupBalance`. Group settlements never track allocations.
+  const settlementAllocationVersion =
+    !isSettlement || null !== expense.groupId
+      ? null
+      : SplitType.SETTLEMENT === expense.splitType
+        ? expense.settlementAllocationVersion
+        : SETTLEMENT_ALLOCATION_VERSION;
+
+  await restoreSettlementAllocations(tx, expenseId);
+  await updateBalances(
+    tx,
+    {
+      groupId: expense.groupId,
+      paidBy: expense.paidBy,
+      currency: expense.currency,
+      participants: expense.expenseParticipants,
+    },
+    -1,
+  );
+  await tx.expenseParticipant.deleteMany({ where: { expenseId } });
+  await tx.expense.update({
+    where: { id: expenseId },
+    data: {
+      paidBy,
+      name,
+      category,
+      amount: toInteger(amount),
+      splitType,
+      currency,
+      expenseParticipants: { create: newParticipants },
+      expenseDate,
+      updatedBy: currentUserId,
+      settlementAllocationVersion,
+    },
+  });
+  await updateBalances(
+    tx,
+    { groupId: expense.groupId, paidBy, currency, participants: newParticipants },
+    1,
+  );
+
+  if (null === expense.groupId && SETTLEMENT_ALLOCATION_VERSION === settlementAllocationVersion) {
+    await captureSettlementAllocations(
+      tx,
+      expenseId,
+      paidBy,
+      newParticipants.map((participant) => participant.userId),
+      currency,
+    );
+  }
+
+  return { id: expenseId };
+};
+
+export async function editExpense(
+  expenseId: string,
+  input: ExpenseInput,
+  recurrence?: RecurrenceInput | null,
+) {
+  const { currentUserId } = input;
+  const { edited, changedRuleIds } = await runBalanceTransaction(async (tx) => {
+    const recurringId = await getRuleIdOfExpense(tx, expenseId);
+    // Checked against the rule and expense as they were before this edit.
+    const changesRecurrence =
+      undefined !== recurrence &&
+      (await assertCanChangeRecurrence(tx, expenseId, recurrence, currentUserId));
+    const edited = await updateExpense(tx, expenseId, input);
+    const changedRuleIds = await syncRuleTemplate(tx, expenseId, recurringId);
+    if (changesRecurrence) {
+      if (recurrence && (await isStoredMultiPayer(tx, expenseId))) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: REPEATING_MULTI_PAYER_MESSAGE });
+      }
+      await setExpenseRecurrence(tx, expenseId, recurrence, currentUserId);
+    }
+    return { edited, changedRuleIds };
+  });
+
+  sendExpensePushNotification(expenseId).catch(console.error);
+  changedRuleIds.forEach((ruleId) => {
+    sendRecurringStatusPushNotification(ruleId).catch(console.error);
+  });
+  return edited;
+}
+
+export async function getCompleteFriendsDetails(userId: number) {
+  const balances = await db.balance.findMany({
+    where: {
+      userId,
+    },
+    include: {
+      friend: true,
+    },
+  });
+
+  const friends = balances.reduce(
+    (acc, balance) => {
+      const friendId = balance.friendId;
+      if (!acc[friendId]) {
+        acc[friendId] = {
+          balances: [],
+          id: balance.friendId,
+          username: balance.friend.username,
+          name: balance.friend.name,
+        };
+      }
+
+      if (balance.amount !== 0) {
+        acc[friendId]?.balances.push({
+          currency: balance.currency,
+          amount:
+            balance.amount > 0 ? toFixedNumber(balance.amount) : toFixedNumber(balance.amount),
+        });
+      }
+
+      return acc;
+    },
+    {} as Record<
+      number,
+      {
+        id: number;
+        username: string;
+        name?: string | null;
+        balances: { currency: string; amount: number }[];
+      }
+    >,
+  );
+
+  return friends;
+}
+
+export async function getCompleteGroupDetails(userId: number) {
+  const groups = await db.group.findMany({
+    where: {
+      groupUsers: {
+        some: {
+          userId,
+        },
+      },
+    },
+    include: {
+      groupUsers: true,
+      groupBalances: true,
+    },
+  });
+
+  return groups;
+}
