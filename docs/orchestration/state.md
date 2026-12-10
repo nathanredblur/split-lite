@@ -28,3 +28,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S1d OK 9c83630 (opus/medium, ctx 47%) | — |
 | 2026-12-10 | S1e OK 61f6e1e (sonnet/medium) — S1 cerrada | — |
 | 2026-12-10 | S2a OK 3e043d9 (sonnet/medium) — S2 cerrada | — |
+| 2026-12-10 | S3a OK 92bdf3e (opus/medium, ctx 26%) | — |
