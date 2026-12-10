@@ -10,7 +10,8 @@ pending outside the stories. Keep it short.
 
 ## Friction list
 
-- S1c: login web avisa en consola: password fuera de form y dos campos sin id/name; arreglar antes del recorrido visual de S1.
+- S1e: el grupo "Trip" de alice muestra "No members in the group yet." estando ella dentro; quizá la lista no cuenta al creador. Sin revisar.
+- S1e: el tema claro/oscuro se lee al cargar; cambiarlo con la página abierta no repinta.
 
 ## Log
 
@@ -21,3 +22,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S1b OK 0f88ba5 (opus/medium, reused, ctx 32%) | 5h 42→45% |
 | 2026-12-10 | S1c OK 2144d43 (opus/medium, ctx 26%) | — |
 | 2026-12-10 | S1d OK 9c83630 (opus/medium, ctx 47%) | — |
+| 2026-12-10 | S1e OK 61f6e1e (sonnet/medium) — S1 cerrada | — |
