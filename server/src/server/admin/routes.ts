@@ -10,6 +10,7 @@ import {
   removeUser,
   resetPassword,
 } from '~/server/admin/users';
+import { isSameOrigin } from '~/server/sameOrigin';
 
 const MAX_FORM_BYTES = 16 * 1024;
 
@@ -29,15 +30,6 @@ const isAdmin = (req: IncomingMessage) => {
   const password = Buffer.from(decoded.slice(decoded.indexOf(':') + 1));
   const expected = Buffer.from(env.ADMIN_PASSWORD);
   return password.length === expected.length && timingSafeEqual(password, expected);
-};
-
-/**
- * The browser sends Basic credentials with any request to this site, also a form posted from
- * another one. A post whose Origin isn't this server is refused.
- */
-const isSameOrigin = (req: IncomingMessage) => {
-  const { origin, host } = req.headers;
-  return !origin || (!!host && new URL(origin).host === host);
 };
 
 const getServerUrl = (req: IncomingMessage) => {
@@ -114,7 +106,9 @@ export const handleAdminRequest = async (req: IncomingMessage, res: ServerRespon
     return true;
   }
 
-  if ('POST' !== req.method || !isSameOrigin(req)) {
+  // The browser sends Basic credentials with any request to this site, also a form posted from
+  // another one. A post whose Origin isn't this server is refused.
+  if ('POST' !== req.method || !isSameOrigin(req.headers, { requireOrigin: false })) {
     res.writeHead('POST' === req.method ? 403 : 404).end();
     return true;
   }

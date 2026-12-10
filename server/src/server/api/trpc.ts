@@ -10,6 +10,8 @@ import { z, ZodError } from 'zod';
 import { env } from '~/env';
 import { clientAddress } from '~/server/clientAddress';
 import { db } from '~/server/db';
+import { isSameOrigin } from '~/server/sameOrigin';
+import { readSessionCookie } from '~/server/sessionCookie';
 import { findSession, getBearerToken } from '~/server/sessions';
 
 /** What the app knows about the signed-in user. Never includes the password hash. */
@@ -22,34 +24,61 @@ export type SessionUser = {
 
 type Session = { user: SessionUser };
 
+/** How the request proved its session: the native app's bearer token or the web app's cookie. */
+type SessionSource = 'bearer' | 'cookie';
+
+/** The HTTP request and response, which procedures need to set or clear the session cookie. */
+type HttpExchange = { host: string | undefined; setCookie: (cookie: string) => void };
+
 export const createInnerTRPCContext = (opts: {
   session: Session | null;
   sessionId?: string;
+  sessionSource?: SessionSource;
   ip?: string;
+  http?: HttpExchange;
 }) => ({
   db,
   session: opts.session,
   sessionId: opts.sessionId,
+  sessionSource: opts.sessionSource,
   ip: opts.ip ?? 'unknown',
+  http: opts.http,
 });
 
 /**
- * Reads the app's bearer token, if any: requests without one can only sign in. The address is used
- * only to slow down password guessing (see clientAddress).
+ * Reads the native app's bearer token or, without one, the web app's session cookie: requests with
+ * neither can only sign in. A browser sends the cookie also with a request another site makes, so
+ * any non-GET one with the cookie must come from this server's own page. The address is used only
+ * to slow down password guessing (see clientAddress).
  */
-export const createTRPCContext = async ({ req }: CreateHTTPContextOptions) => {
-  const token = getBearerToken(req.headers.authorization);
+export const createTRPCContext = async ({ req, res }: CreateHTTPContextOptions) => {
+  const bearer = getBearerToken(req.headers.authorization);
+  const cookie = bearer ? undefined : readSessionCookie(req.headers.cookie);
+  if (cookie && 'GET' !== req.method && !isSameOrigin(req.headers, { requireOrigin: true })) {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Refused a change sent from another site. Open Split Lite at its own address.',
+    });
+  }
+
   const ip = clientAddress(req.headers, req.socket.remoteAddress, env.TRUST_CF_CONNECTING_IP);
+  const http: HttpExchange = {
+    host: req.headers.host,
+    setCookie: (value) => res.appendHeader('set-cookie', value),
+  };
+  const token = bearer ?? cookie;
   const found = token ? await findSession(token) : null;
   if (!found) {
-    return createInnerTRPCContext({ session: null, ip });
+    return createInnerTRPCContext({ session: null, ip, http });
   }
 
   const { id, username, name, currency } = found.user;
   return createInnerTRPCContext({
     session: { user: { id, username, name, currency } },
     sessionId: found.id,
+    sessionSource: bearer ? 'bearer' : 'cookie',
     ip,
+    http,
   });
 };
 

@@ -54,12 +54,15 @@ export const signIn = async (
   username: string,
   password: string,
 ): Promise<SignInResult> => {
-  try {
-    const result = await createApiClient(serverUrl).auth.login.mutate({ username, password });
-    return { serverUrl, ...result };
-  } catch (error) {
-    throw toAuthError(error, serverUrl);
+  const result = await createApiClient(serverUrl)
+    .auth.login.mutate({ username, password })
+    .catch((error: unknown) => {
+      throw toAuthError(error, serverUrl);
+    });
+  if (!result.token) {
+    throw new AuthApiError(`The server at ${serverUrl} did not return a session token.`);
   }
+  return { serverUrl, ...result };
 };
 
 /** Ends the session on the server, after unregistering this device's push token. */

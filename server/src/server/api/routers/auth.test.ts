@@ -5,14 +5,19 @@ import { db } from '~/server/db';
 import { findSession } from '~/server/sessions';
 import { TEST_PASSWORD, anonymousCaller, createTestUser } from '~/server/testing';
 
+const loginForToken = async (username: string) => {
+  const result = await anonymousCaller().auth.login({ username, password: TEST_PASSWORD });
+  if (!result.token) {
+    throw new Error('auth.login without session: "cookie" should return the token');
+  }
+  return result;
+};
+
 describe('auth.login', () => {
   it('returns a token that identifies the user', async () => {
     const user = await createTestUser('erin');
 
-    const { token, user: signedIn } = await anonymousCaller().auth.login({
-      username: user.username.toUpperCase(),
-      password: TEST_PASSWORD,
-    });
+    const { token, user: signedIn } = await loginForToken(user.username.toUpperCase());
 
     expect(signedIn).toEqual({
       id: user.id,
@@ -53,10 +58,7 @@ describe('auth.login', () => {
 
   it('refuses removed accounts and ends their sessions', async () => {
     const user = await createTestUser('heidi');
-    const { token } = await anonymousCaller().auth.login({
-      username: user.username,
-      password: TEST_PASSWORD,
-    });
+    const { token } = await loginForToken(user.username);
 
     await removeUser(user.id);
 
