@@ -57,7 +57,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...(EAS_PROJECT_ID ? { eas: { ...config.extra?.eas, projectId: EAS_PROJECT_ID } } : {}),
   },
   // The server serves the web app as a single-page app: one index.html for every route.
-  web: { output: 'single' },
+  web: { output: 'single', favicon: './assets/icon.png' },
   experiments: {
     typedRoutes: true,
   },

@@ -7,6 +7,7 @@ export { EmptyState } from './EmptyState';
 export { Fab } from './Fab';
 export { HeaderActions } from './HeaderActions';
 export { Icon, icons } from './Icon';
+export { inlineInputWidth } from './inlineInputWidth';
 export { Input } from './Input';
 export { InsetStickyHeader } from './InsetStickyHeader';
 export { ListRow, Separator, rowInset } from './ListRow';

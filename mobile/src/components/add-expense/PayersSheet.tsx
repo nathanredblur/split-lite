@@ -6,7 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toInteger, toUIString } from '~/utils/numbers';
 import { type PayerDraft, getPayerDraftStatus, toPayerDraft } from '~/utils/payerDraft';
 
-import { Avatar, ListRow, Separator, Sheet, SheetHeader, Text, rowInset } from '@/components/ui';
+import {
+  Avatar,
+  inlineInputWidth,
+  ListRow,
+  Separator,
+  Sheet,
+  SheetHeader,
+  Text,
+  rowInset,
+} from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { isPendingInvite, useAddExpenseStore } from '@/store/addExpenseStore';
 import { colors, layout, radii, spacing, typography } from '@/theme/tokens';
@@ -149,7 +158,7 @@ const styles = StyleSheet.create({
   valueInput: {
     ...typography.body,
     lineHeight: undefined,
-    minWidth: 96,
+    ...inlineInputWidth(96, 100),
     paddingHorizontal: spacing[2],
     paddingVertical: spacing[1] + 2,
     borderRadius: radii.md,

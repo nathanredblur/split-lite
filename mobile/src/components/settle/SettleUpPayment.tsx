@@ -1,11 +1,24 @@
 import React, { type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { Avatar, Icon, Section, Text, icons } from '@/components/ui';
 import { colors, fontWeights, spacing, typography } from '@/theme/tokens';
 
 import { PaymentDate } from './PaymentDate';
+
+const AMOUNT_MIN_WIDTH = 80;
+const AMOUNT_MAX_WIDTH = 240;
+
+/**
+ * Native sizes the amount field to its text. A web <input> keeps a fixed width that pushes the
+ * currency away from a short amount, so on web the width follows the text (about 22 px per
+ * large-title digit).
+ */
+const webAmountWidth = (amount: string) =>
+  'web' === Platform.OS
+    ? { width: Math.min(AMOUNT_MAX_WIDTH, Math.max(AMOUNT_MIN_WIDTH, amount.length * 22 + 16)) }
+    : null;
 
 type PaymentUser = { name?: string | null; username?: string | null };
 
@@ -75,7 +88,11 @@ export const SettleUpPayment: React.FC<SettleUpPaymentProps> = ({
             placeholder="0"
             placeholderTextColor={colors.placeholder}
             accessibilityLabel={t('balances.settle.amount')}
-            style={[styles.amountInput, amountError ? styles.amountInvalid : null]}
+            style={[
+              styles.amountInput,
+              webAmountWidth(amount),
+              amountError ? styles.amountInvalid : null,
+            ]}
             selectTextOnFocus
           />
         </View>
@@ -117,8 +134,8 @@ const styles = StyleSheet.create({
   },
   amountInput: {
     ...typography.largeTitle,
-    minWidth: 80,
-    maxWidth: 240,
+    minWidth: AMOUNT_MIN_WIDTH,
+    maxWidth: AMOUNT_MAX_WIDTH,
     paddingVertical: spacing[1],
     color: colors.label,
     fontWeight: fontWeights.bold,

@@ -1,9 +1,9 @@
 import { BottomSheet } from '@expo/ui/community/bottom-sheet';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 import { Text } from './Text';
 import { Toaster } from './Toast';
@@ -54,6 +54,28 @@ export const Sheet: React.FC<SheetProps> = ({
     setMounted(true);
   }
 
+  useEffect(() => {
+    if ('web' !== Platform.OS || !visible) {
+      return;
+    }
+
+    // React Native Web's TextInput stops keydown from bubbling, so the web sheet never sees Escape
+    // while a field inside it has focus. Other targets are left to the sheet.
+    const closeOnEscapeInField = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        'Escape' === event.key &&
+        (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) &&
+        target.closest('[data-expo-ui-bottom-sheet]')
+      ) {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', closeOnEscapeInField, true);
+
+    return () => document.removeEventListener('keydown', closeOnEscapeInField, true);
+  }, [visible, onClose]);
+
   const snapPoints = 'fit' === size ? undefined : [...SNAP_POINTS[size]];
 
   return (
@@ -61,6 +83,8 @@ export const Sheet: React.FC<SheetProps> = ({
       index={visible ? 0 : -1}
       snapPoints={snapPoints}
       enablePanDownToClose
+      // The web sheet is white by default, also in dark mode.
+      backgroundStyle={'web' === Platform.OS ? styles.webBackground : undefined}
       onClose={() => {
         setMounted(false);
         if (visible) {
@@ -101,5 +125,8 @@ const styles = StyleSheet.create({
   },
   title: {
     marginBottom: spacing[4],
+  },
+  webBackground: {
+    backgroundColor: colors.secondaryGroupedBackground,
   },
 });

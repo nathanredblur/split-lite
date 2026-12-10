@@ -57,6 +57,9 @@ const useGlass = isLiquidGlassAvailable();
  * iOS presents modals above the app's root view. A full window overlay mounted when the toast
  * shows goes above them, and lets touches through around the toast.
  */
+// react-native-web has no native animated module and warns when asked for it.
+const USE_NATIVE_DRIVER = 'web' !== Platform.OS;
+
 const Overlay = 'ios' === Platform.OS ? FullWindowOverlay : React.Fragment;
 
 /** Render once at the root of the app. `Sheet` renders its own on Android. */
@@ -71,10 +74,14 @@ export const Toaster: React.FC = () => {
     }
 
     progress.setValue(0);
-    Animated.spring(progress, { toValue: 1, useNativeDriver: true }).start();
+    Animated.spring(progress, { toValue: 1, useNativeDriver: USE_NATIVE_DRIVER }).start();
 
     const timeout = setTimeout(() => {
-      Animated.timing(progress, { toValue: 0, duration: 200, useNativeDriver: true }).start(() =>
+      Animated.timing(progress, {
+        toValue: 0,
+        duration: 200,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start(() =>
         useToastStore.setState((state) =>
           state.current?.id === current.id ? { current: null } : state,
         ),

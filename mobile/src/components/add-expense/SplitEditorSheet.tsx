@@ -8,6 +8,7 @@ import { toInteger, toSignedUIString } from '~/utils/numbers';
 
 import {
   Avatar,
+  inlineInputWidth,
   ListRow,
   SegmentedControl,
   Separator,
@@ -288,7 +289,7 @@ const styles = StyleSheet.create({
   valueInput: {
     ...typography.body,
     lineHeight: undefined,
-    minWidth: 76,
+    ...inlineInputWidth(76, 100),
     paddingHorizontal: spacing[2],
     paddingVertical: spacing[1] + 2,
     borderRadius: radii.md,

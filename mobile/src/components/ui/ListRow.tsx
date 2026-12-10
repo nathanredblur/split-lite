@@ -65,6 +65,8 @@ export const ListRow: React.FC<ListRowProps> = ({
       disabled={(!pressable && 'web' !== Platform.OS) || disabled}
       onPress={onPress}
       onLongPress={onLongPress}
+      // React Native Web makes every enabled Pressable a Tab stop, rows without actions too.
+      tabIndex={'web' === Platform.OS && !pressable ? -1 : undefined}
       // Without onPress, keep controls in `right` (e.g. a Switch) reachable by screen readers.
       accessible={pressable}
       accessibilityRole={pressable ? 'button' : undefined}

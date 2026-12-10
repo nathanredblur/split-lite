@@ -20,6 +20,7 @@ import {
   Avatar,
   EmptyState,
   FullScreenSpinner,
+  inlineInputWidth,
   ListRow,
   ModalHeader,
   Screen,
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
   valueInput: {
     ...typography.body,
     lineHeight: undefined,
-    minWidth: 64,
+    ...inlineInputWidth(64),
     paddingVertical: spacing[1],
     color: colors.label,
     textAlign: 'right',

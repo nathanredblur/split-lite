@@ -1,6 +1,9 @@
 import { type NativeStackNavigationOptions } from 'expo-router';
 import { type NativeTabsProps } from 'expo-router/native-tabs';
+import React from 'react';
 import { Platform } from 'react-native';
+
+import { WebHeaderBack } from '@/components/ui/WebHeaderBack';
 
 import { colors, navigationBarColors } from './tokens';
 
@@ -33,6 +36,10 @@ export const stackScreenOptions: NativeStackNavigationOptions = {
   headerTitleStyle: { color: colors.label },
   headerLargeTitleStyle: { color: colors.label },
   contentStyle: { backgroundColor: colors.background },
+  ...Platform.select<NativeStackNavigationOptions>({
+    web: { headerLeft: (props) => React.createElement(WebHeaderBack, props) },
+    default: {},
+  }),
 };
 
 /** A tab's root screen: a large title that collapses into the bar as the content scrolls. */
