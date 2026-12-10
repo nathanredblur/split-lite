@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { createTRPCRouter, protectedProcedure } from '~/server/api/trpc';
 import { db } from '~/server/db';
+import { getVapidKeys } from '~/server/webPush';
 import { DEVICE_PLATFORMS, isValidExpoPushToken } from '~/utils/expoPush';
 import {
   addFriendship,
@@ -425,6 +426,46 @@ export const userRouter = createTRPCRouter({
     .mutation(async ({ input, ctx }) => {
       await db.devicePushToken.deleteMany({
         where: { token: input.token, userId: ctx.session.user.id },
+      });
+    }),
+
+  /** The key the web app subscribes with (`applicationServerKey`), base64url. */
+  webPushPublicKey: protectedProcedure.query(() => getVapidKeys().publicKey),
+
+  /**
+   * Saves the web app's push subscription, taking it over if another account had it. Like the
+   * native token, it's tied to the session that sent it and goes away when that session ends.
+   */
+  registerWebPushSubscription: protectedProcedure
+    .input(
+      z.object({
+        endpoint: z.string().url().max(2048).startsWith('https://'),
+        keys: z.object({
+          p256dh: z.string().min(1).max(255),
+          auth: z.string().min(1).max(255),
+        }),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const subscription = {
+        userId: ctx.session.user.id,
+        sessionId: ctx.sessionId ?? null,
+        p256dh: input.keys.p256dh,
+        auth: input.keys.auth,
+      };
+      await db.webPushSubscription.upsert({
+        where: { endpoint: input.endpoint },
+        create: { endpoint: input.endpoint, ...subscription },
+        update: subscription,
+      });
+    }),
+
+  /** Stops notifications to this browser, e.g. when they're turned off or before signing out. */
+  unregisterWebPushSubscription: protectedProcedure
+    .input(z.object({ endpoint: z.string().max(2048) }))
+    .mutation(async ({ input, ctx }) => {
+      await db.webPushSubscription.deleteMany({
+        where: { endpoint: input.endpoint, userId: ctx.session.user.id },
       });
     }),
 

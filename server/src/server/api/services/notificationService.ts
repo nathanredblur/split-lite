@@ -1,13 +1,21 @@
 import { SplitType } from '~/generated/prisma/client';
 import { db } from '~/server/db';
 import { getDevicePushTokens, sendExpoPushNotifications } from '~/server/expoPush';
+import { getWebPushSubscriptions, sendWebPushNotifications } from '~/server/webPush';
 import { type NativePushData, getExpensePushUrl } from '~/utils/expoPush';
 import { formatPayerNames, isMultiPayer, orderPayers } from '~/utils/multiPayer';
 import { toFixedNumber } from '~/utils/numbers';
 
-/** Every notification goes out here, to the users' app devices. */
+/** Every notification goes out here, the same to the users' app devices and installed web apps. */
 const sendToUsers = async (userIds: number[], pushData: NativePushData) => {
-  await sendExpoPushNotifications(await getDevicePushTokens(userIds), pushData);
+  const [tokens, subscriptions] = await Promise.all([
+    getDevicePushTokens(userIds),
+    getWebPushSubscriptions(userIds),
+  ]);
+  await Promise.all([
+    sendExpoPushNotifications(tokens, pushData),
+    sendWebPushNotifications(subscriptions, pushData),
+  ]);
 };
 
 /** Who paid an expense, e.g. "Alice" or, when several people paid, "Alice and Bob". */

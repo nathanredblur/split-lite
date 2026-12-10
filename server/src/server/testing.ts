@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { createUser } from '~/server/admin/users';
 import { appRouter } from '~/server/api/root';
 import { createCallerFactory, createInnerTRPCContext } from '~/server/api/trpc';
+import { findSession } from '~/server/sessions';
 
 export const TEST_PASSWORD = 'correct-horse';
 
@@ -29,6 +30,28 @@ export const callerFor = (user: TestUser) =>
       ip: 'test',
     }),
   );
+
+/** The API as `user` sees it after signing in for real, so the call has an app session. */
+export const signedInCaller = async (user: TestUser) => {
+  const { token } = await createCaller(createInnerTRPCContext({ session: null })).auth.login({
+    username: user.username,
+    password: TEST_PASSWORD,
+  });
+  const session = token ? await findSession(token) : null;
+  if (!session) {
+    throw new Error(`Signing in as ${user.username} gave no session: check auth.login.`);
+  }
+  return createCaller(
+    createInnerTRPCContext({
+      session: {
+        user: { id: user.id, username: user.username, name: user.name, currency: user.currency },
+      },
+      sessionId: session.id,
+      sessionSource: 'bearer',
+      ip: 'test',
+    }),
+  );
+};
 
 /** The API without a session, from `ip`. */
 export const anonymousCaller = (ip = 'test') =>

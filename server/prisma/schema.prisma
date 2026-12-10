@@ -41,6 +41,7 @@ model User {
     friendOf            Friendship[]         @relation("FriendFriendships")
     recurringExpenses   RecurringExpense[]
     devicePushTokens    DevicePushToken[]
+    webPushSubscriptions WebPushSubscription[]
 }
 
 /// A signed-in app. The app sends the token as `Authorization: Bearer <token>`; only its SHA-256
@@ -53,6 +54,7 @@ model Session {
     lastUsedAt       DateTime          @default(now())
     user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
     devicePushTokens DevicePushToken[]
+    webPushSubscriptions WebPushSubscription[]
 
     @@index([userId])
 }
@@ -274,6 +276,25 @@ model DevicePushToken {
     updatedAt  DateTime @updatedAt
     user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
     session    Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([sessionId])
+}
+
+/// A browser's Web Push subscription (the installed web app). Like DevicePushToken, it belongs to
+/// the session that registered it and goes away with it.
+model WebPushSubscription {
+    id        Int      @id @default(autoincrement())
+    userId    Int
+    /// The push service URL the browser gave; it identifies the subscription
+    endpoint  String   @unique
+    p256dh    String
+    auth      String
+    sessionId String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    session   Session? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
     @@index([userId])
     @@index([sessionId])

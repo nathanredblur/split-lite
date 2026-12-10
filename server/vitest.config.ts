@@ -8,10 +8,10 @@ export default defineConfig({
   },
   test: {
     globalSetup: ['./vitest.setup.ts'],
-    // One SQLite file for the run; tests make their own users, so they don't collide.
+    // One SQLite file for the run, in its own folder so its vapid.json isn't the dev server's; tests make their own users, so they don't collide.
     fileParallelism: false,
     env: {
-      DATABASE_URL: 'file:./data/test.db',
+      DATABASE_URL: 'file:./data/test/test.db',
       ADMIN_PASSWORD: 'test-admin-password',
       NODE_ENV: 'test',
     },

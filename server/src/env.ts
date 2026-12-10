@@ -26,6 +26,20 @@ const readPort = () => {
   return port;
 };
 
+const DEFAULT_VAPID_SUBJECT = 'https://github.com/nathanredblur/split-lite';
+
+/** Who push services can contact about this server's Web Push: a mailto: or https: URL. */
+const readVapidSubject = () => {
+  const value = read('VAPID_SUBJECT') ?? DEFAULT_VAPID_SUBJECT;
+  if (!/^(mailto:|https:\/\/)\S+$/.test(value)) {
+    throw new Error(
+      `VAPID_SUBJECT must start with mailto: or https://, got "${value}". ` +
+        'Use e.g. mailto:you@example.com, or leave it out.',
+    );
+  }
+  return value;
+};
+
 export const env = {
   NODE_ENV: read('NODE_ENV') ?? 'development',
   PORT: readPort(),
@@ -37,4 +51,6 @@ export const env = {
   WEB_DIR: resolve(SERVER_DIR, read('WEB_DIR') ?? 'web'),
   /** Optional: only needed if push security is turned on in the Expo account. */
   EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN'),
+  /** Optional contact sent to Web Push services; the VAPID keys themselves are made on their own. */
+  VAPID_SUBJECT: readVapidSubject(),
 };
