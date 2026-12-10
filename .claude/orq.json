@@ -1,0 +1,150 @@
+{
+  "active": "main",
+  "language": {
+    "conversation": "Spanish",
+    "commits": "English"
+  },
+  "tracks": {
+    "main": {
+      "stories": "docs/stories",
+      "prefix": "S",
+      "spec": "docs/spec/index.md",
+      "context": ["docs/README.md"],
+      "state": "docs/orchestration/state.md",
+      "notes": []
+    }
+  },
+  "story_format": {
+    "subtasks": "**Subtareas**",
+    "notes": ["**Notas", "**Notes"],
+    "done": "☑",
+    "todo": "☐",
+    "no_deps": ["—", "-", ""],
+    "all_deps": "todas",
+    "worker_label": "**Modelo:**"
+  },
+  "branch": "main",
+  "commit_template": "<What, imperative, ≤72 chars> ({delivery})",
+  "worker": {
+    "command": "claude",
+    "model": null,
+    "effort": null,
+    "tiers": {
+      "light": {
+        "model": "sonnet",
+        "effort": "medium"
+      },
+      "standard": {
+        "model": "opus",
+        "effort": "medium"
+      },
+      "heavy": {
+        "model": "opus",
+        "effort": "high"
+      }
+    },
+    "default_tier": null,
+    "brief_prompt": "Lee {file} y haz el encargo."
+  },
+  "verifier": {
+    "model": "sonnet"
+  },
+  "verify": {
+    "env": {},
+    "ignore_dirty": [],
+    "preflight": [
+      {
+        "name": "docker",
+        "run": "docker info",
+        "hint": "Start Docker"
+      }
+    ],
+    "checks": [
+      {
+        "name": "mobile: lint",
+        "cwd": "mobile",
+        "run": "pnpm lint",
+        "when": ["mobile/"]
+      },
+      {
+        "name": "mobile: typecheck",
+        "cwd": "mobile",
+        "run": "pnpm typecheck",
+        "when": ["mobile/"]
+      },
+      {
+        "name": "mobile: test",
+        "cwd": "mobile",
+        "run": "pnpm test",
+        "when": ["mobile/"],
+        "ok_regex": "^# pass [1-9]\\d*",
+        "fail_regex": "^# (?:fail|cancelled|skipped|todo) [1-9]\\d*",
+        "summary": "^# (?:pass|fail) \\d+"
+      },
+      {
+        "name": "mobile: format",
+        "cwd": "mobile",
+        "run": "pnpm format:check",
+        "when": ["mobile/"]
+      },
+      {
+        "name": "web: export",
+        "cwd": "mobile",
+        "run": "npx expo export --platform web --output-dir \"${TMPDIR:-/tmp}/split-lite-web-check\" --clear",
+        "when": ["mobile/", "server/src/"],
+        "ok_regex": "Exported:",
+        "timeout": 900
+      },
+      {
+        "name": "server: lint",
+        "cwd": "server",
+        "run": "pnpm lint",
+        "when": ["server/"]
+      },
+      {
+        "name": "server: typecheck",
+        "cwd": "server",
+        "run": "pnpm typecheck",
+        "when": ["server/"]
+      },
+      {
+        "name": "server: test",
+        "cwd": "server",
+        "run": "pnpm test",
+        "when": ["server/"],
+        "ok_regex": "^\\s*Tests\\s.*\\b[1-9]\\d* passed",
+        "fail_regex": "^\\s*Tests\\s.*\\b[1-9]\\d* (?:skipped|todo)",
+        "summary": "^\\s*Tests\\s.*$"
+      },
+      {
+        "name": "server: format",
+        "cwd": "server",
+        "run": "pnpm format:check",
+        "when": ["server/"]
+      },
+      {
+        "name": "image: build",
+        "run": "if [ -f Dockerfile ]; then docker build -q -t split-lite:orq-check .; else docker build -q -t split-lite:orq-check server; fi",
+        "when": [
+          "Dockerfile",
+          ".dockerignore",
+          "server/",
+          "mobile/package.json",
+          "mobile/pnpm-lock.yaml",
+          ".github/workflows/"
+        ],
+        "timeout": 1800
+      }
+    ]
+  },
+  "hooks": {
+    "expert_agent": null,
+    "notes_dir": null,
+    "visual_check": "docs/visual-check.md",
+    "helpers": [],
+    "worker_notes": [],
+    "verifier_notes": [
+      "The web app is served by the server itself (same origin): see docs/visual-check.md to start it with a throwaway database and two test accounts."
+    ]
+  }
+}
