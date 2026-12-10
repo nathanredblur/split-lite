@@ -1,7 +1,8 @@
 import { TRPCClientError } from '@trpc/client';
 import { useLocalSearchParams } from 'expo-router';
 
-import { api, isUnauthorizedError } from '@/lib/api';
+import { api } from '@/lib/api';
+import { isUnauthorizedError } from '@/lib/authApi';
 
 /** The server answers FORBIDDEN for groups you're not in, including deleted ones. */
 export const isForbiddenError = (error: unknown) =>

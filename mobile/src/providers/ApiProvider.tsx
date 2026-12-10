@@ -8,7 +8,8 @@ import {
 import React, { useEffect, useMemo, useState } from 'react';
 import { AppState, LogBox, Platform } from 'react-native';
 
-import { api, createTrpcClient, isUnauthorizedError } from '@/lib/api';
+import { api, createTrpcClient } from '@/lib/api';
+import { isUnauthorizedError } from '@/lib/authApi';
 import { useAuthStore } from '@/store/authStore';
 
 // React Query 4 warns about the custom logger below on every launch.

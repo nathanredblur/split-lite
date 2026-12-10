@@ -78,13 +78,14 @@ const Account = () => {
     }
 
     savingCurrency.current = true;
-    const token = useAuthStore.getState().token;
+    // The token is null on web (cookie session); the user object is replaced on every sign-in.
+    const session = useAuthStore.getState().user;
 
     try {
       await updateProfile.mutateAsync({ currency });
 
       // Signed out or switched accounts while saving: don't touch the next session's state.
-      if (!isSameSession(token, useAuthStore.getState().token)) {
+      if (!isSameSession(session, useAuthStore.getState().user)) {
         return;
       }
 
@@ -94,7 +95,7 @@ const Account = () => {
     } catch (error) {
       console.warn(error);
 
-      if (isSameSession(token, useAuthStore.getState().token)) {
+      if (isSameSession(session, useAuthStore.getState().user)) {
         toast.error(t('account.currency_failed'));
       }
     } finally {

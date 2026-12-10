@@ -32,7 +32,7 @@ const RootLayout = () => {
   const scheme = useColorScheme();
   const status = useAuthStore((state) => state.status);
   const hydrate = useAuthStore((state) => state.hydrate);
-  // The saved language is read from SecureStore, so English (or the phone's) doesn't flash first
+  // The saved language is read from storage, so English (or the phone's) doesn't flash first
   const [languageLoaded, setLanguageLoaded] = useState(false);
   const isReady = 'loading' !== status && languageLoaded;
   const baseTheme = 'dark' === scheme ? DarkTheme : DefaultTheme;

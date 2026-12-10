@@ -23,3 +23,17 @@ export const normalizeServerUrl = (input: string): string | null => {
   const path = url.pathname.replace(/\/+$/, '');
   return `${url.protocol}//${url.host}${path}`;
 };
+
+/**
+ * On web the app is served by its own Split Lite server, so the API is at the page's origin
+ * (spec §1.2). Throws when the page wasn't opened over http(s), e.g. from a file.
+ */
+export const serverUrlFromOrigin = (origin: string): string => {
+  const serverUrl = /^https?:\/\//i.test(origin) ? normalizeServerUrl(origin) : null;
+  if (!serverUrl) {
+    throw new Error(
+      `Split Lite on the web must be opened from its server over http(s), not from "${origin}".`,
+    );
+  }
+  return serverUrl;
+};

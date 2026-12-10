@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { type SessionUser, type SignInResult, signOutSession } from '@/lib/authApi';
 import { forgetRegisteredPushToken, getRegisteredPushToken } from '@/lib/push';
+import { parseSessionUser } from '@/lib/sessionUser';
 import { storage } from '@/lib/storage';
 import { useRecentCurrencies } from '@/store/recentCurrencies';
 import { clearAddExpenseUser } from '@/store/userState';
@@ -13,7 +14,8 @@ const SERVER_URL_KEY = 'splitlite.serverUrl';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
-interface AuthState {
+/** Shared with `authStore.web.ts`, where `token` is always null: the session is a cookie. */
+export interface AuthState {
   status: AuthStatus;
   /** The server signed in to, or the last one used. */
   serverUrl: string | null;
@@ -28,18 +30,6 @@ interface AuthState {
   /** Forgets the session without calling the server, e.g. after a 401. */
   clearSession: () => Promise<void>;
 }
-
-const parseUser = (raw: string | null): SessionUser | null => {
-  if (!raw) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(raw) as SessionUser;
-  } catch {
-    return null;
-  }
-};
 
 export const useAuthStore = create<AuthState>()((set, get) => ({
   status: 'loading',
@@ -59,10 +49,13 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
       return;
     }
 
-    set({ status: 'signedIn', serverUrl, token, user: parseUser(rawUser) });
+    set({ status: 'signedIn', serverUrl, token, user: parseSessionUser(rawUser) });
   },
 
   signIn: async ({ serverUrl, token, user }) => {
+    if (!token) {
+      throw new Error('Signing in on iOS or Android needs a session token; the server sent none.');
+    }
     await storage.setItem(SERVER_URL_KEY, serverUrl);
     await storage.setItem(TOKEN_KEY, token);
     await storage.setItem(USER_KEY, JSON.stringify(user));
