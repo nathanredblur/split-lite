@@ -116,7 +116,7 @@
     "you_get_short": "je krijgt"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Nog niet op te slaan",
     "coming_soon": "Binnenkort",
     "continue": "Doorgaan",
@@ -268,7 +268,7 @@
     "empty_description": "Maak een groep om uitgaven te delen met vrienden, huisgenoten of tijdens een reis.",
     "group_load_error": "Deze groep kon niet worden geladen",
     "include_member": "{{name}} meenemen",
-    "invite_title": "Doe mee met {{name}} in SplitSelf",
+    "invite_title": "Doe mee met {{name}} in Split Lite",
     "join_failed": "Kon niet deelnemen aan de groep. De uitnodigingslink is mogelijk ongeldig.",
     "joined": "Je bent lid geworden van {{name}}",
     "joining": "Deelnemen aan groep...",
@@ -334,7 +334,7 @@
     "search_people": "Voer een naam of gebruikersnaam in"
   },
   "notifications": {
-    "denied_message": "Sta notificaties voor SplitSelf toe in Instellingen.",
+    "denied_message": "Sta notificaties voor Split Lite toe in Instellingen.",
     "denied_title": "Notificaties staan uit",
     "disabled": "Notificaties uitgezet",
     "hint": "Nieuwe uitgaven, vereffeningen en groepswijzigingen",
@@ -346,7 +346,7 @@
     "prompt_title": "Meldingen ontvangen?",
     "title": "Notificaties",
     "unavailable": "Notificaties zijn in deze build nog niet ingesteld",
-    "unsupported": "Beschikbaar in de SplitSelf-app op een telefoon"
+    "unsupported": "Beschikbaar in de Split Lite-app op een telefoon"
   },
   "screens": {
     "balances_empty": "Nog geen saldo's",
@@ -364,7 +364,7 @@
   },
   "auth": {
     "server": "Server",
-    "server_hint": "Het adres van je SplitSelf-server",
+    "server_hint": "Het adres van je Split Lite-server",
     "username": "Gebruikersnaam",
     "password": "Wachtwoord",
     "sign_in": "Inloggen",

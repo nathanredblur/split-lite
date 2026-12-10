@@ -61,7 +61,7 @@ const switchTo = async (code: string) => {
   }
 };
 
-const LANGUAGE_KEY = 'splitself.language';
+const LANGUAGE_KEY = 'splitlite.language';
 
 /** The language the phone is set to, if the app has it; English otherwise. */
 export const getDeviceLanguage = (): LanguageCode => matchLanguage(getLocales()) ?? 'en';

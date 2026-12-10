@@ -11,7 +11,7 @@ COPY src ./src
 
 ENV NODE_ENV=production
 ENV PORT=3000
-ENV DATABASE_URL=file:/app/data/splitself.db
+ENV DATABASE_URL=file:/app/data/split-lite.db
 VOLUME /app/data
 EXPOSE 3000
 

@@ -1,7 +1,7 @@
-# SplitSelf mobile
+# Split Lite mobile
 
-The iOS and Android app for SplitSelf, built with Expo (SDK 58) and Expo Router. It talks to the
-tRPC API of a SplitSelf server (`../server`) and reuses the server's pure logic from
+The iOS and Android app for Split Lite, built with Expo (SDK 58) and Expo Router. It talks to the
+tRPC API of a Split Lite server (`../server`) and reuses the server's pure logic from
 `../server/src`. Setting up the server: see the [root README](../README.md).
 
 ## Run it
@@ -92,7 +92,7 @@ src/
   `console.error` opens Expo's error overlay.
 - **Storage**: use `storage` from `@/lib/storage` (never `expo-secure-store` directly, it does
   nothing on web). For zustand, `persist` with `createJSONStorage(() => storage)`. Keys look like
-  `splitself.somePref` (letters, digits, `.`, `-`, `_` only).
+  `splitlite.somePref` (letters, digits, `.`, `-`, `_` only).
 - **Dialogs and back**: `confirmAction` / `showMessage` from `@/lib/dialogs`; close a screen with
   `goBackOr()` from `@/lib/navigation`, which also works when the screen was opened from a link.
 
@@ -343,6 +343,6 @@ is sent as `Authorization: Bearer <token>` on every tRPC call. Sign-out unregist
 push token, then calls `auth.logout`. The server address stays saved for the next sign-in.
 
 The guard in `app/_layout.tsx` sends signed-out users to sign-in, whatever link opened the app.
-`useSaveLinkWhileSignedOut` remembers that link (e.g. `splitself://join-group?groupId=…`) and
+`useSaveLinkWhileSignedOut` remembers that link (e.g. `splitlite://join-group?groupId=…`) and
 `useOpenPendingLink` in `(app)/_layout.tsx` opens it once the user signs in.
 Notification taps are read when the signed-in layout mounts, so they also survive sign-in.

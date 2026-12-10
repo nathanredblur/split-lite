@@ -112,7 +112,7 @@
     "you_get_short": "Anda menerima"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Belum bisa disimpan",
     "coming_soon": "Segera hadir",
     "continue": "Lanjutkan",
@@ -261,7 +261,7 @@
     "empty_description": "Buat kelompok untuk membagi pengeluaran dengan teman, teman serumah, atau saat bepergian.",
     "group_load_error": "Gagal memuat kelompok ini",
     "include_member": "Ikutkan {{name}}",
-    "invite_title": "Bergabunglah dengan {{name}} di SplitSelf",
+    "invite_title": "Bergabunglah dengan {{name}} di Split Lite",
     "join_failed": "Gagal bergabung ke kelompok. Tautan undangan mungkin tidak valid.",
     "joined": "Anda bergabung dengan {{name}}",
     "joining": "Bergabung ke kelompok...",
@@ -324,7 +324,7 @@
     "search_people": "Masukkan nama atau nama pengguna"
   },
   "notifications": {
-    "denied_message": "Izinkan notifikasi SplitSelf di Pengaturan.",
+    "denied_message": "Izinkan notifikasi Split Lite di Pengaturan.",
     "denied_title": "Notifikasi nonaktif",
     "disabled": "Notifikasi dinonaktifkan",
     "hint": "Pengeluaran baru, pelunasan, dan perubahan kelompok",
@@ -336,7 +336,7 @@
     "prompt_title": "Ingin diberi tahu?",
     "title": "Notifikasi",
     "unavailable": "Notifikasi belum disiapkan di build ini",
-    "unsupported": "Tersedia di aplikasi SplitSelf di ponsel"
+    "unsupported": "Tersedia di aplikasi Split Lite di ponsel"
   },
   "screens": {
     "balances_empty": "Belum ada saldo",
@@ -354,7 +354,7 @@
   },
   "auth": {
     "server": "Server",
-    "server_hint": "Alamat server SplitSelf kamu",
+    "server_hint": "Alamat server Split Lite kamu",
     "username": "Nama pengguna",
     "password": "Kata sandi",
     "sign_in": "Masuk",

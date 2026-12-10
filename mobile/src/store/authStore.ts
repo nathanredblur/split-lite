@@ -6,10 +6,10 @@ import { storage } from '@/lib/storage';
 import { useRecentCurrencies } from '@/store/recentCurrencies';
 import { clearAddExpenseUser } from '@/store/userState';
 
-const TOKEN_KEY = 'splitself.sessionToken';
-const USER_KEY = 'splitself.sessionUser';
+const TOKEN_KEY = 'splitlite.sessionToken';
+const USER_KEY = 'splitlite.sessionUser';
 /** Kept after signing out, so the sign-in screen starts with the last server. */
-const SERVER_URL_KEY = 'splitself.serverUrl';
+const SERVER_URL_KEY = 'splitlite.serverUrl';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 

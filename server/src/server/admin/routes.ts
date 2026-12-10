@@ -103,7 +103,7 @@ export const handleAdminRequest = async (req: IncomingMessage, res: ServerRespon
   }
 
   if (!isAdmin(req)) {
-    res.writeHead(401, { 'www-authenticate': 'Basic realm="SplitSelf admin", charset="UTF-8"' });
+    res.writeHead(401, { 'www-authenticate': 'Basic realm="Split Lite admin", charset="UTF-8"' });
     res.end('Sign in with any username and the ADMIN_PASSWORD from the server settings.');
     return true;
   }

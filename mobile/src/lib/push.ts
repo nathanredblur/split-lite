@@ -18,11 +18,11 @@ import { createApiClient } from './authApi';
 import { storage } from './storage';
 
 /** The token this device registered with the server, so it can be unregistered at sign-out. */
-const TOKEN_KEY = 'splitself.pushToken';
+const TOKEN_KEY = 'splitlite.pushToken';
 /** Set when the user turned notifications off in the app, so we don't re-register on launch. */
-const OPTED_OUT_KEY = 'splitself.pushOptedOut';
+const OPTED_OUT_KEY = 'splitlite.pushOptedOut';
 /** Set once we asked for permission, so the post-expense prompt only shows once. */
-const ASKED_KEY = 'splitself.pushAsked';
+const ASKED_KEY = 'splitlite.pushAsked';
 
 export const ANDROID_CHANNEL_ID = 'default';
 

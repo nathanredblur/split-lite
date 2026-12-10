@@ -127,7 +127,7 @@
     "you_lent": "Pożyczyłeś(-aś)"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Nie można jeszcze zapisać",
     "coming_soon": "Wkrótce",
     "continue": "Dalej",
@@ -285,7 +285,7 @@
     "empty_description": "Utwórz grupę, aby dzielić wydatki ze znajomymi, współlokatorami lub w podróży.",
     "group_load_error": "Nie udało się wczytać tej grupy",
     "include_member": "Uwzględnij: {{name}}",
-    "invite_title": "Dołącz do grupy {{name}} w SplitSelf",
+    "invite_title": "Dołącz do grupy {{name}} w Split Lite",
     "join_failed": "Nie udało się dołączyć do grupy. Link z zaproszeniem może być nieprawidłowy.",
     "joined": "Dołączyłeś(-aś) do grupy {{name}}",
     "joining": "Dołączanie do grupy...",
@@ -360,7 +360,7 @@
     "search_people": "Wpisz imię lub nazwę użytkownika"
   },
   "notifications": {
-    "denied_message": "Zezwól na powiadomienia SplitSelf w Ustawieniach.",
+    "denied_message": "Zezwól na powiadomienia Split Lite w Ustawieniach.",
     "denied_title": "Powiadomienia są wyłączone",
     "disabled": "Powiadomienia wyłączone",
     "hint": "Nowe wydatki, rozliczenia i zmiany w grupach",
@@ -372,7 +372,7 @@
     "prompt_title": "Włączyć powiadomienia?",
     "title": "Powiadomienia",
     "unavailable": "Powiadomienia nie są jeszcze skonfigurowane w tej wersji",
-    "unsupported": "Dostępne w aplikacji SplitSelf na telefonie"
+    "unsupported": "Dostępne w aplikacji Split Lite na telefonie"
   },
   "screens": {
     "balances_empty": "Brak sald",
@@ -390,7 +390,7 @@
   },
   "auth": {
     "server": "Serwer",
-    "server_hint": "Adres twojego serwera SplitSelf",
+    "server_hint": "Adres twojego serwera Split Lite",
     "username": "Nazwa użytkownika",
     "password": "Hasło",
     "sign_in": "Zaloguj się",

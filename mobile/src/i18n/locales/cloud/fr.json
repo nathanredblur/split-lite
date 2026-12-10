@@ -120,7 +120,7 @@
     "you_get_short": "on te doit"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Impossible d’enregistrer pour l’instant",
     "coming_soon": "Bientôt disponible",
     "continue": "Continuer",
@@ -275,7 +275,7 @@
     "empty_description": "Crée un groupe pour partager les dépenses avec tes potes, tes colocs ou en voyage.",
     "group_load_error": "Impossible de charger ce groupe",
     "include_member": "Inclure {{name}}",
-    "invite_title": "Rejoins {{name}} sur SplitSelf",
+    "invite_title": "Rejoins {{name}} sur Split Lite",
     "join_failed": "Impossible de rejoindre le groupe. Le lien d’invitation n’est peut-être plus valide.",
     "joined": "Tu as rejoint {{name}}",
     "joining": "Arrivée dans le groupe...",
@@ -344,7 +344,7 @@
     "search_people": "Saisis un nom ou un nom d'utilisateur"
   },
   "notifications": {
-    "denied_message": "Autorise les notifications de SplitSelf dans les Réglages.",
+    "denied_message": "Autorise les notifications de Split Lite dans les Réglages.",
     "denied_title": "Les notifications sont désactivées",
     "disabled": "Notifications désactivées",
     "hint": "Nouvelles dépenses, remboursements et changements de groupe",
@@ -356,7 +356,7 @@
     "prompt_title": "Être notifié ?",
     "title": "Notifications",
     "unavailable": "Les notifications ne sont pas encore configurées dans cette version",
-    "unsupported": "Disponible dans l’appli SplitSelf sur un téléphone"
+    "unsupported": "Disponible dans l’appli Split Lite sur un téléphone"
   },
   "screens": {
     "balances_empty": "Aucun solde pour l’instant",
@@ -374,7 +374,7 @@
   },
   "auth": {
     "server": "Serveur",
-    "server_hint": "L'adresse de ton serveur SplitSelf",
+    "server_hint": "L'adresse de ton serveur Split Lite",
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
     "sign_in": "Se connecter",

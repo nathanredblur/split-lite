@@ -41,7 +41,7 @@ export const useRecentCurrencies = create<RecentCurrenciesState>()(
       clear: () => set({ recent: [] }),
     }),
     {
-      name: 'splitself.recentCurrencies',
+      name: 'splitlite.recentCurrencies',
       storage: createJSONStorage(() => storage),
       partialize: (state) => ({ recent: state.recent }),
       merge: (persisted, current) => ({

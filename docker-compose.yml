@@ -1,5 +1,5 @@
 services:
-  splitself:
+  split-lite:
     build: ./server
     restart: unless-stopped
     ports:

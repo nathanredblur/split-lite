@@ -80,11 +80,11 @@ export const renderAdminPage = ({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SplitSelf admin</title>
+  <title>Split Lite admin</title>
   <style>${STYLE}</style>
 </head>
 <body>
-  <h1>SplitSelf</h1>
+  <h1>Split Lite</h1>
   <p class="hint">In the app, sign in with the server URL <code>${escapeHtml(serverUrl)}</code>
     and a username and password from this page.</p>
   ${message ? `<div class="message ${message.kind}" role="status">${escapeHtml(message.text)}</div>` : ''}

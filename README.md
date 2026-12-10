@@ -1,4 +1,4 @@
-# SplitSelf
+# Split Lite
 
 Una app para dividir gastos con amigos, con tu propio servidor. Es una versión simplificada de
 [SplitPro](https://github.com/oss-apps/split-pro): la app móvil de
@@ -19,7 +19,7 @@ echo 'ADMIN_PASSWORD=una-contraseña-larga' > .env   # 12 caracteres o más
 docker compose up -d --build
 ```
 
-El servidor queda en `http://localhost:3000` y la base de datos en `./data/splitself.db`. Abre
+El servidor queda en `http://localhost:3000` y la base de datos en `./data/split-lite.db`. Abre
 `http://localhost:3000/admin` (cualquier usuario y la `ADMIN_PASSWORD`) para crear cuentas,
 cambiar contraseñas o quitar usuarios.
 
@@ -42,7 +42,7 @@ pnpm start                # aplica las migraciones y arranca
 | ------------------------ | ------------------------------------------------------------------ |
 | `ADMIN_PASSWORD`         | Protege `/admin`. Obligatoria, 12 caracteres o más.                |
 | `PORT`                   | Puerto, `3000` por defecto.                                        |
-| `DATABASE_URL`           | Archivo SQLite, `file:./data/splitself.db` por defecto.            |
+| `DATABASE_URL`           | Archivo SQLite, `file:./data/split-lite.db` por defecto.           |
 | `EXPO_ACCESS_TOKEN`      | Opcional: solo si activas la seguridad de push en tu cuenta Expo.  |
 | `TRUST_CF_CONNECTING_IP` | `1` si la única entrada es Cloudflare Tunnel (ver `.env.example`). |
 
@@ -59,7 +59,7 @@ npx expo run:ios            # o run:android; Expo Go no sirve, usa módulos nati
 ```
 
 En la pantalla de inicio escribe la dirección del servidor (por ejemplo
-`https://splitself.midominio.com`), tu usuario y tu contraseña. Más detalles en
+`https://split.midominio.com`), tu usuario y tu contraseña. Más detalles en
 [mobile/README.md](mobile/README.md).
 
 Las notificaciones push necesitan un proyecto de EAS: ejecuta `npx eas-cli@latest init` en

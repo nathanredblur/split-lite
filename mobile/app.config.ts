@@ -8,22 +8,22 @@ const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'SplitSelf',
-  slug: 'splitself',
-  scheme: 'splitself',
+  name: 'Split Lite',
+  slug: 'split-lite',
+  scheme: 'splitlite',
   version: process.env.APP_VERSION || '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   // Follows the system appearance; colors come from semantic tokens (src/theme/tokens.ts).
   userInterfaceStyle: 'automatic',
   ios: {
-    bundleIdentifier: 'dev.nathanredblur.splitself',
+    bundleIdentifier: 'dev.nathanredblur.splitlite',
     supportsTablet: true,
     // Only standard HTTPS, which is exempt from export compliance paperwork.
     infoPlist: { ITSAppUsesNonExemptEncryption: false },
   },
   android: {
-    package: 'dev.nathanredblur.splitself',
+    package: 'dev.nathanredblur.splitlite',
     googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? undefined,
     adaptiveIcon: {
       foregroundImage: './assets/icon.png',

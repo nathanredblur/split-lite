@@ -4,7 +4,7 @@ import { type Href } from 'expo-router';
 const PUBLIC_PATHS = ['/', '/sign-in'];
 
 /**
- * The app path, with its query, that a link opens: `splitself://join-group?groupId=x`,
+ * The app path, with its query, that a link opens: `splitlite://join-group?groupId=x`,
  * `https://split.example.com/join-group?groupId=x` and Expo Go's `exp://host/--/join-group?groupId=x` all
  * give `/join-group?groupId=x`. `null` for the start and sign-in screens and Expo's own dev links.
  */
@@ -20,7 +20,7 @@ export const getLinkPath = (url: string | null | undefined): string | null => {
     return null;
   }
 
-  // A custom scheme has no host: `splitself://join-group` means the path `/join-group`.
+  // A custom scheme has no host: `splitlite://join-group` means the path `/join-group`.
   const [, scheme = '', host = '', rest = ''] = match ?? [];
   const path =
     -1 !== devPathStart

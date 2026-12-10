@@ -120,7 +120,7 @@
     "you_get_short": "te deben"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Aún no se puede guardar",
     "coming_soon": "Próximamente",
     "continue": "Continuar",
@@ -275,7 +275,7 @@
     "empty_description": "Crea un grupo para dividir gastos con amigos, compañeros de piso o en un viaje.",
     "group_load_error": "No se ha podido cargar este grupo",
     "include_member": "Incluir a {{name}}",
-    "invite_title": "Únete a {{name}} en SplitSelf",
+    "invite_title": "Únete a {{name}} en Split Lite",
     "join_failed": "No se ha podido unir al grupo. Puede que el enlace de invitación no sea válido.",
     "joined": "Te has unido a {{name}}",
     "joining": "Uniéndote al grupo...",
@@ -344,7 +344,7 @@
     "search_people": "Ingresa un nombre o usuario"
   },
   "notifications": {
-    "denied_message": "Permite las notificaciones de SplitSelf en Ajustes.",
+    "denied_message": "Permite las notificaciones de Split Lite en Ajustes.",
     "denied_title": "Las notificaciones están desactivadas",
     "disabled": "Notificaciones desactivadas",
     "hint": "Gastos nuevos, liquidaciones y cambios en grupos",
@@ -356,7 +356,7 @@
     "prompt_title": "¿Recibir notificaciones?",
     "title": "Notificaciones",
     "unavailable": "Las notificaciones aún no están configuradas en esta versión",
-    "unsupported": "Disponible en la app de SplitSelf en un móvil"
+    "unsupported": "Disponible en la app de Split Lite en un móvil"
   },
   "screens": {
     "balances_empty": "Aún no hay saldos",
@@ -374,7 +374,7 @@
   },
   "auth": {
     "server": "Servidor",
-    "server_hint": "La dirección de tu servidor de SplitSelf",
+    "server_hint": "La dirección de tu servidor de Split Lite",
     "username": "Usuario",
     "password": "Contraseña",
     "sign_in": "Iniciar sesión",

@@ -1,4 +1,4 @@
-// SplitSelf database. SQLite, one file under ./data (see DATABASE_URL in .env.example).
+// Split Lite database. SQLite, one file under ./data (see DATABASE_URL in .env.example).
 // Amounts are integers in the currency's minor unit (cents).
 
 generator client {

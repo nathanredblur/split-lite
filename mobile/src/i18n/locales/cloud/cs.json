@@ -127,7 +127,7 @@
     "you_lent": "Půjčili jste"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Zatím nelze uložit",
     "coming_soon": "Již brzy",
     "continue": "Pokračovat",
@@ -285,7 +285,7 @@
     "empty_description": "Vytvořte skupinu a dělte výdaje s přáteli, spolubydlícími nebo na cestách.",
     "group_load_error": "Tuto skupinu se nepodařilo načíst",
     "include_member": "Zahrnout: {{name}}",
-    "invite_title": "Připojte se ke skupině {{name}} ve SplitSelf",
+    "invite_title": "Připojte se ke skupině {{name}} ve Split Lite",
     "join_failed": "Ke skupině se nepodařilo připojit. Odkaz s pozvánkou může být neplatný.",
     "joined": "Připojili jste se ke skupině {{name}}",
     "joining": "Připojování ke skupině...",
@@ -360,7 +360,7 @@
     "search_people": "Zadejte jméno nebo uživatelské jméno"
   },
   "notifications": {
-    "denied_message": "Povolte oznámení pro SplitSelf v Nastavení.",
+    "denied_message": "Povolte oznámení pro Split Lite v Nastavení.",
     "denied_title": "Oznámení jsou vypnutá",
     "disabled": "Oznámení vypnuta",
     "hint": "Nové výdaje, vyrovnání a změny ve skupinách",
@@ -372,7 +372,7 @@
     "prompt_title": "Dostávat oznámení?",
     "title": "Oznámení",
     "unavailable": "Oznámení v tomto sestavení zatím nejsou nastavená",
-    "unsupported": "K dispozici v aplikaci SplitSelf v telefonu"
+    "unsupported": "K dispozici v aplikaci Split Lite v telefonu"
   },
   "screens": {
     "balances_empty": "Zatím žádné zůstatky",
@@ -390,7 +390,7 @@
   },
   "auth": {
     "server": "Server",
-    "server_hint": "Adresa vašeho serveru SplitSelf",
+    "server_hint": "Adresa vašeho serveru Split Lite",
     "username": "Uživatelské jméno",
     "password": "Heslo",
     "sign_in": "Přihlásit se",

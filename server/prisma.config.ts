@@ -10,5 +10,5 @@ if (existsSync('.env')) {
 export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
-  datasource: { url: process.env.DATABASE_URL ?? 'file:./data/splitself.db' },
+  datasource: { url: process.env.DATABASE_URL ?? 'file:./data/split-lite.db' },
 });

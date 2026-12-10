@@ -11,8 +11,8 @@ describe('normalizeServerUrl', () => {
   it('keeps http, ports and a path prefix, without trailing slashes', () => {
     assert.equal(normalizeServerUrl('http://192.168.1.20:3000/'), 'http://192.168.1.20:3000');
     assert.equal(
-      normalizeServerUrl('https://home.example.com/splitself//'),
-      'https://home.example.com/splitself',
+      normalizeServerUrl('https://home.example.com/splitlite//'),
+      'https://home.example.com/splitlite',
     );
   });
 

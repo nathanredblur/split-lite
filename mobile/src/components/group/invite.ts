@@ -5,7 +5,7 @@ import { toast } from '@/components/ui';
 
 /** Opens the app's join screen for the group. Only works for people signed in to this server. */
 export const getInviteLink = (publicId: string) =>
-  `splitself://join-group?groupId=${encodeURIComponent(publicId)}`;
+  `splitlite://join-group?groupId=${encodeURIComponent(publicId)}`;
 
 const copyOnWeb = async (url: string, t: TFunction) => {
   await globalThis.navigator?.clipboard?.writeText(url);

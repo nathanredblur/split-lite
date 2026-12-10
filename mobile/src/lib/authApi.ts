@@ -37,13 +37,13 @@ export const createApiClient = (serverUrl: string, sessionToken?: string) =>
 
 export class AuthApiError extends Error {}
 
-/** The server's message, or a hint to check the address when it didn't answer like SplitSelf. */
+/** The server's message, or a hint to check the address when it didn't answer like Split Lite. */
 const toAuthError = (error: unknown, serverUrl: string) => {
   if (error instanceof TRPCClientError && error.data?.httpStatus) {
     return new AuthApiError(error.message);
   }
   return new AuthApiError(
-    `Could not reach a SplitSelf server at ${serverUrl}. Check the address and your connection.`,
+    `Could not reach a Split Lite server at ${serverUrl}. Check the address and your connection.`,
   );
 };
 

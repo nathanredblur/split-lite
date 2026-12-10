@@ -2,7 +2,7 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
-const FILE_NAME = 'splitself_data.json';
+const FILE_NAME = 'splitlite_data.json';
 
 /**
  * Saves the export like the web does: a file download on web, the share sheet on a phone. Resolves

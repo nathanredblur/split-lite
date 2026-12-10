@@ -119,7 +119,7 @@
     "you_lent": "Kölcsönadtál"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Még nem menthető",
     "coming_soon": "Hamarosan",
     "continue": "Tovább",
@@ -271,7 +271,7 @@
     "empty_description": "Hozz létre csoportot, hogy megoszd a költségeket barátokkal, lakótársakkal vagy egy utazáson.",
     "group_load_error": "Nem sikerült betölteni ezt a csoportot",
     "include_member": "Bevonás: {{name}}",
-    "invite_title": "Csatlakozz ehhez a csoporthoz a SplitSelfben: {{name}}",
+    "invite_title": "Csatlakozz ehhez a csoporthoz a Split Liteben: {{name}}",
     "join_failed": "Nem sikerült csatlakozni a csoporthoz. Lehet, hogy a meghívólink érvénytelen.",
     "joined": "Csatlakoztál: {{name}}",
     "joining": "Csatlakozás a csoporthoz...",
@@ -340,7 +340,7 @@
     "search_people": "Adj meg egy nevet vagy felhasználónevet"
   },
   "notifications": {
-    "denied_message": "Engedélyezd a SplitSelf értesítéseit a Beállításokban.",
+    "denied_message": "Engedélyezd a Split Lite értesítéseit a Beállításokban.",
     "denied_title": "Az értesítések ki vannak kapcsolva",
     "disabled": "Értesítések kikapcsolva",
     "hint": "Új költségek, kiegyenlítések és csoportváltozások",
@@ -352,7 +352,7 @@
     "prompt_title": "Kérsz értesítéseket?",
     "title": "Értesítések",
     "unavailable": "Az értesítések ebben a buildben még nincsenek beállítva",
-    "unsupported": "Telefonon a SplitSelf appban érhető el"
+    "unsupported": "Telefonon a Split Lite appban érhető el"
   },
   "screens": {
     "balances_empty": "Még nincs egyenleg",
@@ -370,7 +370,7 @@
   },
   "auth": {
     "server": "Szerver",
-    "server_hint": "A SplitSelf-szervered címe",
+    "server_hint": "A Split Lite-szervered címe",
     "username": "Felhasználónév",
     "password": "Jelszó",
     "sign_in": "Bejelentkezés",

@@ -24,7 +24,7 @@ const readPort = () => {
 export const env = {
   NODE_ENV: read('NODE_ENV') ?? 'development',
   PORT: readPort(),
-  DATABASE_URL: read('DATABASE_URL') ?? 'file:./data/splitself.db',
+  DATABASE_URL: read('DATABASE_URL') ?? 'file:./data/split-lite.db',
   ADMIN_PASSWORD: readAdminPassword(),
   /** Set to 1 only when Cloudflare (a tunnel) is the one way in: see src/server/clientAddress.ts. */
   TRUST_CF_CONNECTING_IP: '1' === read('TRUST_CF_CONNECTING_IP'),

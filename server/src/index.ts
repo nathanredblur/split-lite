@@ -59,7 +59,7 @@ const server = createServer((req, res) => {
 });
 
 server.listen(env.PORT, () => {
-  console.info(`SplitSelf server on http://localhost:${env.PORT} (admin page: /admin)`);
+  console.info(`Split Lite server on http://localhost:${env.PORT} (admin page: /admin)`);
   startRecurringRunner();
 });
 

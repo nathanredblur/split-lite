@@ -2,7 +2,7 @@
   "account": {
     "details_failed": "Kunde inte uppdatera detaljer",
     "details_updated": "Detaljer uppdaterad",
-    "download_data": "Ladda ner SplitSelf data",
+    "download_data": "Ladda ner Split Lite data",
     "edit_details": "Redigera detaljer",
     "language": "Ändra språk",
     "language_failed": "Fel vid ändring av språk",

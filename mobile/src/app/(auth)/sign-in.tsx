@@ -15,7 +15,7 @@ const ICON_SIZE = 88;
 
 type FieldErrors = { server?: string; username?: string; password?: string; form?: string };
 
-/** Signs in to the SplitSelf server at the address given, with an account its admin made. */
+/** Signs in to the Split Lite server at the address given, with an account its admin made. */
 const SignIn = () => {
   const { t } = useTranslation();
   const savedServerUrl = useAuthStore((state) => state.serverUrl);
@@ -76,7 +76,7 @@ const SignIn = () => {
             label={t('auth.server')}
             value={server}
             onChangeText={setServer}
-            placeholder="https://splitself.example.com"
+            placeholder="https://split.example.com"
             keyboardType="url"
             textContentType="URL"
             autoCapitalize="none"

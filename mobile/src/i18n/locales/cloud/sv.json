@@ -116,7 +116,7 @@
     "you_get_short": "du får"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Kan inte spara än",
     "coming_soon": "Kommer snart",
     "continue": "Fortsätt",
@@ -268,7 +268,7 @@
     "empty_description": "Skapa en grupp för att dela utgifter med vänner, rumskamrater eller på en resa.",
     "group_load_error": "Det gick inte att läsa in gruppen",
     "include_member": "Ta med {{name}}",
-    "invite_title": "Gå med i {{name}} på SplitSelf",
+    "invite_title": "Gå med i {{name}} på Split Lite",
     "join_failed": "Det gick inte att gå med i gruppen. Inbjudningslänken kan vara ogiltig.",
     "joined": "Du gick med i {{name}}",
     "joining": "Går med i gruppen...",
@@ -334,7 +334,7 @@
     "search_people": "Ange ett namn eller användarnamn"
   },
   "notifications": {
-    "denied_message": "Tillåt aviseringar för SplitSelf i Inställningar.",
+    "denied_message": "Tillåt aviseringar för Split Lite i Inställningar.",
     "denied_title": "Aviseringar är avstängda",
     "disabled": "Aviseringar avstängda",
     "hint": "Nya utgifter, kvittningar och gruppändringar",
@@ -346,7 +346,7 @@
     "prompt_title": "Vill du få aviseringar?",
     "title": "Aviseringar",
     "unavailable": "Aviseringar är inte konfigurerade i den här versionen än",
-    "unsupported": "Finns i SplitSelf-appen på en telefon"
+    "unsupported": "Finns i Split Lite-appen på en telefon"
   },
   "screens": {
     "balances_empty": "Inga saldon än",
@@ -364,7 +364,7 @@
   },
   "auth": {
     "server": "Server",
-    "server_hint": "Adressen till din SplitSelf-server",
+    "server_hint": "Adressen till din Split Lite-server",
     "username": "Användarnamn",
     "password": "Lösenord",
     "sign_in": "Logga in",

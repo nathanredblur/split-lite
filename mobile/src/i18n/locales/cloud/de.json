@@ -116,7 +116,7 @@
     "you_get_short": "du bekommst"
   },
   "common": {
-    "app_name": "SplitSelf",
+    "app_name": "Split Lite",
     "cant_save": "Noch nicht speicherbar",
     "coming_soon": "Demnächst",
     "continue": "Weiter",
@@ -268,7 +268,7 @@
     "empty_description": "Erstelle eine Gruppe, um Ausgaben mit Freunden, Mitbewohnern oder auf einer Reise zu teilen.",
     "group_load_error": "Diese Gruppe konnte nicht geladen werden",
     "include_member": "{{name}} einbeziehen",
-    "invite_title": "Tritt {{name}} in SplitSelf bei",
+    "invite_title": "Tritt {{name}} in Split Lite bei",
     "join_failed": "Beitritt fehlgeschlagen. Der Einladungslink ist möglicherweise ungültig.",
     "joined": "Du bist {{name}} beigetreten",
     "joining": "Gruppe wird beigetreten...",
@@ -334,7 +334,7 @@
     "search_people": "Name oder Benutzername eingeben"
   },
   "notifications": {
-    "denied_message": "Erlaube Benachrichtigungen für SplitSelf in den Einstellungen.",
+    "denied_message": "Erlaube Benachrichtigungen für Split Lite in den Einstellungen.",
     "denied_title": "Benachrichtigungen sind aus",
     "disabled": "Benachrichtigungen deaktiviert",
     "hint": "Neue Ausgaben, Ausgleiche und Gruppenänderungen",
@@ -346,7 +346,7 @@
     "prompt_title": "Benachrichtigt werden?",
     "title": "Benachrichtigungen",
     "unavailable": "Benachrichtigungen sind in diesem Build noch nicht eingerichtet",
-    "unsupported": "In der SplitSelf-App auf dem Handy verfügbar"
+    "unsupported": "In der Split Lite-App auf dem Handy verfügbar"
   },
   "screens": {
     "balances_empty": "Noch keine Salden",
@@ -364,7 +364,7 @@
   },
   "auth": {
     "server": "Server",
-    "server_hint": "Die Adresse deines SplitSelf-Servers",
+    "server_hint": "Die Adresse deines Split Lite-Servers",
     "username": "Benutzername",
     "password": "Passwort",
     "sign_in": "Anmelden",
