@@ -8,7 +8,11 @@ pending outside the stories. Keep it short.
 
 ## Questions
 
+- Probar la PWA en un iPhone real (no bloquea): añadir a pantalla de inicio, icono, nombre, barra de estado claro/oscuro y notch. Solo puede hacerlo el usuario; S2a se verificó en emulación.
+
 ## Friction list
+
+- S2a: el icono maskable 512 es el mismo dibujo que el normal (sin zona segura); Android podría recortarlo.
 
 - S1e: el grupo "Trip" de alice muestra "No members in the group yet." estando ella dentro; quizá la lista no cuenta al creador. Sin revisar.
 - S1e: el tema claro/oscuro se lee al cargar; cambiarlo con la página abierta no repinta.
@@ -23,3 +27,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S1c OK 2144d43 (opus/medium, ctx 26%) | — |
 | 2026-12-10 | S1d OK 9c83630 (opus/medium, ctx 47%) | — |
 | 2026-12-10 | S1e OK 61f6e1e (sonnet/medium) — S1 cerrada | — |
+| 2026-12-10 | S2a OK 3e043d9 (sonnet/medium) — S2 cerrada | — |
