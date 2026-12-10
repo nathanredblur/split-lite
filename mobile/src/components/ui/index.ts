@@ -5,6 +5,7 @@ export { CurrencySheet } from './CurrencySheet';
 export { DateTimePicker } from './DateTimePicker';
 export { EmptyState } from './EmptyState';
 export { Fab } from './Fab';
+export { Form } from './Form';
 export { HeaderActions } from './HeaderActions';
 export { Icon, icons } from './Icon';
 export { inlineInputWidth } from './inlineInputWidth';

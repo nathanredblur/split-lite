@@ -1,8 +1,9 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { type AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -129,5 +130,42 @@ describe('web app', () => {
 
     expect(response.status).toBe(404);
     expect(response.body).toContain('npx expo export --platform web');
+  });
+});
+
+/** The installable-app files the web export copies from mobile/public (spec §1.4). */
+describe('installable web app files', () => {
+  const publicDir = fileURLToPath(new URL('../../../mobile/public', import.meta.url));
+  let publicPort = 0;
+
+  beforeAll(async () => {
+    publicPort = await listen(publicDir);
+  });
+
+  it('serves the manifest and every icon it lists, with their types and no-cache', async () => {
+    const manifest = await get('/manifest.webmanifest', 'GET', publicPort);
+    expect(manifest.status).toBe(200);
+    expect(manifest.headers['content-type']).toBe('application/manifest+json');
+    expect(manifest.headers['cache-control']).toBe('no-cache');
+
+    const { icons } = JSON.parse(manifest.body) as { icons: { src: string; purpose: string }[] };
+    expect(icons.map((icon) => icon.purpose)).toContain('maskable');
+    for (const { src } of icons) {
+      const icon = await get(src, 'HEAD', publicPort);
+      expect(icon.status, src).toBe(200);
+      expect(icon.headers['content-type'], src).toBe('image/png');
+      expect(icon.headers['cache-control'], src).toBe('no-cache');
+    }
+  });
+
+  it('links the manifest and the apple-touch-icon from index.html', async () => {
+    const html = await readFile(join(publicDir, 'index.html'), 'utf8');
+    const touchIcon = /<link rel="apple-touch-icon" href="([^"]+)"/.exec(html)?.[1];
+
+    expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
+    expect(touchIcon).toBeDefined();
+    const icon = await get(touchIcon ?? '', 'HEAD', publicPort);
+    expect(icon.status).toBe(200);
+    expect(icon.headers['content-type']).toBe('image/png');
   });
 });

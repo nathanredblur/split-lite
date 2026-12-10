@@ -4,7 +4,7 @@ import { Image, Platform, StyleSheet, type TextInputInstance, View } from 'react
 
 import { toUsername } from '~/lib/users';
 
-import { Button, Input, Screen, Text } from '@/components/ui';
+import { Button, Form, Input, Screen, Text } from '@/components/ui';
 import { AuthApiError, signIn } from '@/lib/authApi';
 import { normalizeServerUrl, serverUrlFromOrigin } from '@/lib/serverUrl';
 import { useAuthStore } from '@/store/authStore';
@@ -79,65 +79,69 @@ const SignIn = () => {
           </Text>
         </View>
 
-        <View style={styles.form}>
-          {webServerUrl ? null : (
+        <Form>
+          <View style={styles.form}>
+            {webServerUrl ? null : (
+              <Input
+                label={t('auth.server')}
+                value={server}
+                onChangeText={setServer}
+                placeholder="https://split.example.com"
+                keyboardType="url"
+                textContentType="URL"
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+                editable={!busy}
+                error={errors.server}
+                hint={t('auth.server_hint')}
+                onSubmitEditing={() => usernameRef.current?.focus()}
+              />
+            )}
             <Input
-              label={t('auth.server')}
-              value={server}
-              onChangeText={setServer}
-              placeholder="https://split.example.com"
-              keyboardType="url"
-              textContentType="URL"
+              ref={usernameRef}
+              id="username"
+              label={t('auth.username')}
+              value={username}
+              onChangeText={setUsername}
+              textContentType="username"
+              autoComplete="username"
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="next"
               editable={!busy}
-              error={errors.server}
-              hint={t('auth.server_hint')}
-              onSubmitEditing={() => usernameRef.current?.focus()}
+              error={errors.username}
+              onSubmitEditing={() => passwordRef.current?.focus()}
             />
-          )}
-          <Input
-            ref={usernameRef}
-            label={t('auth.username')}
-            value={username}
-            onChangeText={setUsername}
-            textContentType="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-            editable={!busy}
-            error={errors.username}
-            onSubmitEditing={() => passwordRef.current?.focus()}
-          />
-          <Input
-            ref={passwordRef}
-            label={t('auth.password')}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            textContentType="password"
-            autoComplete="current-password"
-            returnKeyType="go"
-            editable={!busy}
-            error={errors.password}
-            onSubmitEditing={() => void onSubmit()}
-          />
-          {errors.form ? (
-            <Text variant="footnote" color="destructive" align="center">
-              {errors.form}
-            </Text>
-          ) : null}
-          <Button
-            size="large"
-            fullWidth
-            title={t('auth.sign_in')}
-            loading={busy}
-            disabled={busy}
-            onPress={() => void onSubmit()}
-          />
-        </View>
+            <Input
+              ref={passwordRef}
+              id="password"
+              label={t('auth.password')}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              textContentType="password"
+              autoComplete="current-password"
+              returnKeyType="go"
+              editable={!busy}
+              error={errors.password}
+              onSubmitEditing={() => void onSubmit()}
+            />
+            {errors.form ? (
+              <Text variant="footnote" color="destructive" align="center">
+                {errors.form}
+              </Text>
+            ) : null}
+            <Button
+              size="large"
+              fullWidth
+              title={t('auth.sign_in')}
+              loading={busy}
+              disabled={busy}
+              onPress={() => void onSubmit()}
+            />
+          </View>
+        </Form>
       </View>
     </Screen>
   );
