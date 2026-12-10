@@ -1,4 +1,3 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { SplitType } from '~/generated/prisma/client';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +6,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { toInteger, toSignedUIString } from '~/utils/numbers';
 
-import { Avatar, ListRow, Separator, Sheet, SheetHeader, Text, rowInset } from '@/components/ui';
+import {
+  Avatar,
+  ListRow,
+  SegmentedControl,
+  Separator,
+  Sheet,
+  SheetHeader,
+  Text,
+  rowInset,
+} from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import {
   type Participant,

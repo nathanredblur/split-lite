@@ -283,6 +283,7 @@
     "joining": "Accesso al gruppo...",
     "left_member": "Qualcuno che ha lasciato il gruppo",
     "link_copied": "Link di invito copiato",
+    "link_copy_failed": "Impossibile copiare il link di invito",
     "load_error": "Impossibile caricare i tuoi gruppi",
     "members_added_many": "{{count}} membri aggiunti",
     "members_added_one": "{{count}} membro aggiunto",

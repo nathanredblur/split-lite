@@ -274,6 +274,7 @@
     "joining": "Gruppe wird beigetreten...",
     "left_member": "Jemand, der die Gruppe verlassen hat",
     "link_copied": "Einladungslink kopiert",
+    "link_copy_failed": "Einladungslink konnte nicht kopiert werden",
     "load_error": "Deine Gruppen konnten nicht geladen werden",
     "members_added_one": "{{count}} Mitglied hinzugefügt",
     "members_added_other": "{{count}} Mitglieder hinzugefügt",

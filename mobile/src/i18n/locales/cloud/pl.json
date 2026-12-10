@@ -291,6 +291,7 @@
     "joining": "Dołączanie do grupy...",
     "left_member": "Osoba, która opuściła grupę",
     "link_copied": "Skopiowano link z zaproszeniem",
+    "link_copy_failed": "Nie udało się skopiować linku z zaproszeniem",
     "load_error": "Nie udało się wczytać Twoich grup",
     "members_added_few": "Dodano {{count}} członków",
     "members_added_many": "Dodano {{count}} członków",

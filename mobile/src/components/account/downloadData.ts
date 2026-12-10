@@ -2,6 +2,8 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
+import { downloadFile } from '@/lib/downloadFile';
+
 const FILE_NAME = 'splitlite_data.json';
 
 /**
@@ -12,12 +14,7 @@ export const shareDataExport = async (data: unknown, dialogTitle: string) => {
   const json = JSON.stringify(data, null, 2);
 
   if ('web' === Platform.OS) {
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = FILE_NAME;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadFile(json, FILE_NAME, 'application/json');
     return true;
   }
 

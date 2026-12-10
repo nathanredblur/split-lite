@@ -1,4 +1,3 @@
-import { type MenuAction, MenuView } from '@expo/ui/community/menu';
 import { Stack } from 'expo-router';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -6,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { colors, fontWeights, spacing } from '@/theme/tokens';
 
 import { Icon, type IconName } from './Icon';
+import { type MenuAction, MenuView } from './MenuView';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 
@@ -145,7 +145,10 @@ const AndroidButton: React.FC<{ action: HeaderAction; onPress?: () => void }> = 
   ];
 
   return !onPress ? (
-    <View style={style}>{content}</View>
+    // A menu trigger: the web's menu button takes its name from this label.
+    <View style={style} accessibilityLabel={'web' === Platform.OS ? action.label : undefined}>
+      {content}
+    </View>
   ) : (
     <Pressable
       accessibilityRole="button"

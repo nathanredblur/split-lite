@@ -274,6 +274,7 @@
     "joining": "Deelnemen aan groep...",
     "left_member": "Iemand die de groep heeft verlaten",
     "link_copied": "Uitnodigingslink gekopieerd",
+    "link_copy_failed": "Uitnodigingslink kon niet worden gekopieerd",
     "load_error": "Je groepen konden niet worden geladen",
     "members_added_one": "{{count}} lid toegevoegd",
     "members_added_other": "{{count}} leden toegevoegd",

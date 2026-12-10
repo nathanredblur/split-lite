@@ -1,4 +1,3 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +24,7 @@ import {
   ModalHeader,
   Screen,
   Section,
+  SegmentedControl,
   Spinner,
   Text,
   icons,

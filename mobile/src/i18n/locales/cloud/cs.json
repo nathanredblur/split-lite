@@ -291,6 +291,7 @@
     "joining": "Připojování ke skupině...",
     "left_member": "Někdo, kdo skupinu opustil",
     "link_copied": "Odkaz s pozvánkou zkopírován",
+    "link_copy_failed": "Odkaz s pozvánkou se nepodařilo zkopírovat",
     "load_error": "Vaše skupiny se nepodařilo načíst",
     "members_added_few": "Přidáni {{count}} členové",
     "members_added_many": "Přidáno {{count}} člena",

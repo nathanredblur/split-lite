@@ -277,6 +277,7 @@
     "joining": "Csatlakozás a csoporthoz...",
     "left_member": "Valaki, aki kilépett a csoportból",
     "link_copied": "Meghívólink másolva",
+    "link_copy_failed": "Nem sikerült másolni a meghívólinket",
     "load_error": "Nem sikerült betölteni a csoportjaidat",
     "members_added_one": "{{count}} tag hozzáadva",
     "members_added_other": "{{count}} tag hozzáadva",

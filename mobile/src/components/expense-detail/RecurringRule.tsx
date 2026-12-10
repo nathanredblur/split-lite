@@ -1,4 +1,3 @@
-import { MenuView } from '@expo/ui/community/menu';
 import { RecurringStatus } from '~/generated/prisma/client';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { fromDbDate } from '~/utils/recurrence';
 
-import { Icon, ListRow, Section, Spinner, Text, icons, toast } from '@/components/ui';
+import { Icon, ListRow, MenuView, Section, Spinner, Text, icons, toast } from '@/components/ui';
 import { type RouterOutputs, api } from '@/lib/api';
 import { confirmAction } from '@/lib/dialogs';
 import { haptics } from '@/lib/haptics';

@@ -1,4 +1,3 @@
-import { type MenuAction, MenuView } from '@expo/ui/community/menu';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,6 +5,7 @@ import { haptics } from '@/lib/haptics';
 import { colors, spacing } from '@/theme/tokens';
 
 import { Icon, icons } from './Icon';
+import { type MenuAction, MenuView } from './MenuView';
 import { Text } from './Text';
 
 export type PopUpAction = MenuAction;

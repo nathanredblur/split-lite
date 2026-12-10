@@ -1,6 +1,6 @@
 import { type AndroidSymbol, type SFSymbol, SymbolView, type SymbolWeight } from 'expo-symbols';
 import React from 'react';
-import { type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
+import { type ColorValue, Platform, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors } from '@/theme/tokens';
 
@@ -20,7 +20,7 @@ export interface IconProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** System icon: SF Symbols on iOS, Material Symbols on Android. Decorative unless labelled. */
+/** System icon: SF Symbols on iOS, Material Symbols elsewhere. Decorative unless labelled. */
 export const Icon: React.FC<IconProps> = ({
   name,
   size = 22,
@@ -30,7 +30,8 @@ export const Icon: React.FC<IconProps> = ({
   style,
 }) => (
   <SymbolView
-    name={name}
+    // expo-symbols draws the `web` name from the Material Symbols font in browsers.
+    name={'web' === Platform.OS ? { web: name.android } : name}
     size={size}
     tintColor={color}
     weight={weight}

@@ -61,7 +61,8 @@ export const ListRow: React.FC<ListRowProps> = ({
 
   return (
     <Pressable
-      disabled={!pressable || disabled}
+      // On web a disabled row is `aria-disabled`, which would also disable controls in `right`.
+      disabled={(!pressable && 'web' !== Platform.OS) || disabled}
       onPress={onPress}
       onLongPress={onLongPress}
       // Without onPress, keep controls in `right` (e.g. a Switch) reachable by screen readers.

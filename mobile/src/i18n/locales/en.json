@@ -219,6 +219,7 @@
     "invite_title": "Join {{name}} in Split Lite",
     "invite_message": "Join the group to add and manage expenses and track your balances",
     "link_copied": "Invite link copied",
+    "link_copy_failed": "Couldn't copy the invite link",
     "no_expenses": "No expenses yet",
     "no_expenses_description": "Add the first expense in this group.",
     "you": "You",

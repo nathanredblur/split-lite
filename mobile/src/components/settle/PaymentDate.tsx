@@ -1,4 +1,3 @@
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { format } from 'date-fns';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +5,7 @@ import { Platform } from 'react-native';
 
 import { formatShortDate, toDateInputValue } from '~/utils/dates';
 
-import { Icon, ListRow, icons } from '@/components/ui';
+import { DateTimePicker, Icon, ListRow, icons } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { colors } from '@/theme/tokens';
 import { getDeviceLocale } from '@/i18n';
@@ -23,8 +22,8 @@ const fromInputValue = (value: string) => {
 };
 
 /**
- * The day the payment was made, never in the future: a row with the compact date picker on iOS,
- * the Material date dialog on Android.
+ * The day the payment was made, never in the future: a row with the compact date picker on iOS
+ * (and the browser's date field on web), the Material date dialog on Android.
  */
 export const PaymentDate: React.FC<PaymentDateProps> = ({ value, onChange }) => {
   const { t } = useTranslation();
@@ -44,7 +43,7 @@ export const PaymentDate: React.FC<PaymentDateProps> = ({ value, onChange }) => 
 
   const left = <Icon name={icons.calendar} size={20} color={colors.tint} />;
 
-  if ('ios' === Platform.OS) {
+  if ('android' !== Platform.OS) {
     return (
       <ListRow
         left={left}
@@ -56,6 +55,7 @@ export const PaymentDate: React.FC<PaymentDateProps> = ({ value, onChange }) => 
             mode="date"
             display="compact"
             maximumDate={new Date()}
+            accessibilityLabel={t('balances.settle.payment_date')}
             // The system color, passed through to SwiftUI's tint (typed as a string).
             accentColor={colors.tint as string}
           />

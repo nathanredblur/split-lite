@@ -1,4 +1,3 @@
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { type RecurringFrequency } from '~/generated/prisma/client';
 import { startOfDay } from 'date-fns';
 import React, { useState } from 'react';
@@ -13,7 +12,15 @@ import {
 } from '~/utils/recurrence';
 
 import { CategoryIcon, getCategoryIcon } from '@/components/expense';
-import { Avatar, Icon, ListRow, type PopUpAction, PopUpButton, icons } from '@/components/ui';
+import {
+  Avatar,
+  DateTimePicker,
+  Icon,
+  ListRow,
+  type PopUpAction,
+  PopUpButton,
+  icons,
+} from '@/components/ui';
 import { formatDate } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import {
@@ -168,7 +175,10 @@ export const CategoryRow: React.FC = () => {
   );
 };
 
-/** The expense date: the compact date picker on iOS, the Material date dialog on Android. */
+/**
+ * The expense date: the compact date picker on iOS (and the browser's date field on web), the
+ * Material date dialog on Android.
+ */
 export const DateRow: React.FC = () => {
   const { t } = useTranslation();
   const expenseDate = useAddExpenseStore((s) => s.expenseDate);
@@ -182,7 +192,7 @@ export const DateRow: React.FC = () => {
     setExpenseDate(startOfDay(date));
   };
 
-  if ('ios' === Platform.OS) {
+  if ('android' !== Platform.OS) {
     return (
       <ListRow
         left={<RowIcon name={icons.calendar} />}
@@ -195,6 +205,7 @@ export const DateRow: React.FC = () => {
             // Typed as a string, but the SwiftUI tint takes any color, like the system tint here.
             accentColor={colors.tint as string}
             onValueChange={(_event, date) => onPick(date)}
+            accessibilityLabel={t('expense.date_title')}
           />
         }
       />

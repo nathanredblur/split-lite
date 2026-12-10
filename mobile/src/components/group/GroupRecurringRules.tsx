@@ -1,4 +1,3 @@
-import { MenuView } from '@expo/ui/community/menu';
 import { type TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +8,7 @@ import { fromDbDate } from '~/utils/recurrence';
 import {
   Icon,
   ListRow,
+  MenuView,
   Section,
   Spinner,
   type SwipeAction,

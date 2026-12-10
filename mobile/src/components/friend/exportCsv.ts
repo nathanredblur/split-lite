@@ -4,6 +4,8 @@ import { Platform } from 'react-native';
 
 import { FRIEND_CSV_HEADERS, toFriendCsvRow } from '~/utils/friendExport';
 
+import { downloadFile } from '@/lib/downloadFile';
+
 type ExportExpense = {
   paidBy: number;
   name: string;
@@ -46,18 +48,6 @@ export const buildFriendExpensesCsv = ({
 
 const toFileName = (name: string) => `${name.replace(/[^\w.-]+/g, '_')}.csv`;
 
-const downloadOnWeb = (csv: string, fileName: string) => {
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-};
-
 /**
  * Writes the CSV to the cache and opens the share sheet (save to Files, mail, ...). Downloads it on
  * web. Resolves `false` when the device can't share files.
@@ -66,7 +56,7 @@ export const shareCsv = async (csv: string, name: string, dialogTitle: string) =
   const fileName = toFileName(name);
 
   if ('web' === Platform.OS) {
-    downloadOnWeb(csv, fileName);
+    downloadFile(csv, fileName, 'text/csv;charset=utf-8;');
     return true;
   }
 

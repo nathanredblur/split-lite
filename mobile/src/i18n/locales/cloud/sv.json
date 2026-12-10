@@ -274,6 +274,7 @@
     "joining": "Går med i gruppen...",
     "left_member": "Någon som har lämnat gruppen",
     "link_copied": "Inbjudningslänken har kopierats",
+    "link_copy_failed": "Det gick inte att kopiera inbjudningslänken",
     "load_error": "Det gick inte att läsa in dina grupper",
     "members_added_one": "{{count}} medlem tillagd",
     "members_added_other": "{{count}} medlemmar tillagda",

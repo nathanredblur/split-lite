@@ -267,6 +267,7 @@
     "joining": "Bergabung ke kelompok...",
     "left_member": "Seseorang yang keluar dari kelompok",
     "link_copied": "Tautan undangan disalin",
+    "link_copy_failed": "Tautan undangan tidak dapat disalin",
     "load_error": "Gagal memuat kelompok Anda",
     "members_added_other": "{{count}} anggota ditambahkan",
     "multi_currency_hint": "* ditambah mata uang lain",
