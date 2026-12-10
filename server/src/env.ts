@@ -26,6 +26,8 @@ export const env = {
   PORT: readPort(),
   DATABASE_URL: read('DATABASE_URL') ?? 'file:./data/splitself.db',
   ADMIN_PASSWORD: readAdminPassword(),
+  /** Set to 1 only when Cloudflare (a tunnel) is the one way in: see src/server/clientAddress.ts. */
+  TRUST_CF_CONNECTING_IP: '1' === read('TRUST_CF_CONNECTING_IP'),
   /** Optional: only needed if push security is turned on in the Expo account. */
   EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN'),
 };

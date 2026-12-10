@@ -7,6 +7,8 @@ import { type CreateHTTPContextOptions } from '@trpc/server/adapters/standalone'
 import superjson from 'superjson';
 import { z, ZodError } from 'zod';
 
+import { env } from '~/env';
+import { clientAddress } from '~/server/clientAddress';
 import { db } from '~/server/db';
 import { findSession, getBearerToken } from '~/server/sessions';
 
@@ -32,12 +34,12 @@ export const createInnerTRPCContext = (opts: {
 });
 
 /**
- * Reads the app's bearer token, if any: requests without one can only sign in. The address is the
- * connection's (behind a reverse proxy, the proxy's), used only to slow down password guessing.
+ * Reads the app's bearer token, if any: requests without one can only sign in. The address is used
+ * only to slow down password guessing (see clientAddress).
  */
 export const createTRPCContext = async ({ req }: CreateHTTPContextOptions) => {
   const token = getBearerToken(req.headers.authorization);
-  const ip = req.socket.remoteAddress;
+  const ip = clientAddress(req.headers, req.socket.remoteAddress, env.TRUST_CF_CONNECTING_IP);
   const found = token ? await findSession(token) : null;
   if (!found) {
     return createInnerTRPCContext({ session: null, ip });

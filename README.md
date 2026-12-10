@@ -23,9 +23,9 @@ El servidor queda en `http://localhost:3000` y la base de datos en `./data/split
 `http://localhost:3000/admin` (cualquier usuario y la `ADMIN_PASSWORD`) para crear cuentas,
 cambiar contraseñas o quitar usuarios.
 
-Para usarlo desde un teléfono, ponlo detrás de un proxy con HTTPS (Caddy, Traefik, nginx…). Las
-versiones de la app que se publican solo se conectan a servidores `https://`; `http://` funciona
-únicamente en builds de desarrollo, contra tu red local.
+Para usarlo desde un teléfono, ponlo detrás de un proxy con HTTPS (Caddy, Traefik, nginx,
+Cloudflare Tunnel…). Las versiones de la app que se publican solo se conectan a servidores
+`https://`; `http://` funciona únicamente en builds de desarrollo, contra tu red local.
 
 ## Servidor sin Docker
 
@@ -38,12 +38,13 @@ pnpm start                # aplica las migraciones y arranca
 
 `pnpm dev` arranca con recarga automática. Variables (ver `server/.env.example`):
 
-| Variable            | Para qué                                                          |
-| ------------------- | ----------------------------------------------------------------- |
-| `ADMIN_PASSWORD`    | Protege `/admin`. Obligatoria, 12 caracteres o más.               |
-| `PORT`              | Puerto, `3000` por defecto.                                       |
-| `DATABASE_URL`      | Archivo SQLite, `file:./data/splitself.db` por defecto.           |
-| `EXPO_ACCESS_TOKEN` | Opcional: solo si activas la seguridad de push en tu cuenta Expo. |
+| Variable                 | Para qué                                                           |
+| ------------------------ | ------------------------------------------------------------------ |
+| `ADMIN_PASSWORD`         | Protege `/admin`. Obligatoria, 12 caracteres o más.                |
+| `PORT`                   | Puerto, `3000` por defecto.                                        |
+| `DATABASE_URL`           | Archivo SQLite, `file:./data/splitself.db` por defecto.            |
+| `EXPO_ACCESS_TOKEN`      | Opcional: solo si activas la seguridad de push en tu cuenta Expo.  |
+| `TRUST_CF_CONNECTING_IP` | `1` si la única entrada es Cloudflare Tunnel (ver `.env.example`). |
 
 Rutas: `/api/trpc/*` (la API de la app), `/admin` (cuentas) y `/health`.
 
