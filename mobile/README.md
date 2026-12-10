@@ -29,6 +29,36 @@ Checks: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`.
 Tests can only import modules that don't pull in React Native or Expo, so keep logic you want to
 test in plain `.ts` files.
 
+## Web version
+
+The same code also builds a web app (an installable PWA) that the server serves at `/`
+(`npx expo export --platform web`). It runs on `react-native-web`; the native app is unchanged.
+
+- **Overrides**: where web needs different code, a `*.web.ts(x)` file sits next to the native one
+  and Metro picks it for the web build: `lib/storage.web.ts` (localStorage), `lib/push.web.ts` and
+  `providers/usePushNotifications.web.ts` (Web Push), `store/authStore.web.ts` (cookie session),
+  `components/ui/*.web.tsx` (a `<form>` for password managers, and web stand-ins for the
+  `@expo/ui` menu, segmented control and date picker) and `app/(app)/(tabs)/_layout.web.tsx` (a bottom tab bar instead of `NativeTabs`).
+  Two-line differences use `Platform.OS === 'web'` inline.
+- **Session by cookie**: the web is served from the API's own origin, so the sign-in screen hides
+  the server field and uses `location.origin`. `auth.login` asks for a cookie session: the server
+  sets an `HttpOnly` `split_lite_session` cookie and returns no token. Only the user's non-secret
+  details go to localStorage. Non-GET requests with the cookie must carry a matching `Origin`.
+- **Notifications**: Web Push through `public/sw.js`, with the server's VAPID key (see
+  [Auth](#auth)). On iPhone they only work from the home-screen app.
+
+Try it locally against a throwaway server (details in `../docs/visual-check.md`):
+
+```sh
+npx expo export --platform web --output-dir ../server/web
+cd ../server
+DATABASE_URL="file:$TMPDIR/split-lite-check.db" ADMIN_PASSWORD=test-admin-password \
+  PORT=3100 pnpm dev
+```
+
+Create an account at `http://localhost:3100/admin` and open `http://localhost:3100`. On
+`http://localhost` the cookie is sent without `Secure`; anywhere else the server needs `https://`.
+
 ## Layout
 
 ```
