@@ -8,6 +8,8 @@ pending outside the stories. Keep it short.
 
 ## Questions
 
+- Probar Web Push de punta a punta en el iPhone (no bloquea): con la PWA instalada, activar notificaciones, que otra cuenta añada un gasto y tocar la notificación. En headless no se puede conceder el permiso.
+
 - Probar la PWA en un iPhone real (no bloquea): añadir a pantalla de inicio, icono, nombre, barra de estado claro/oscuro y notch. Solo puede hacerlo el usuario; S2a se verificó en emulación.
 
 ## Friction list
@@ -29,3 +31,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S1e OK 61f6e1e (sonnet/medium) — S1 cerrada | — |
 | 2026-12-10 | S2a OK 3e043d9 (sonnet/medium) — S2 cerrada | — |
 | 2026-12-10 | S3a OK 92bdf3e (opus/medium, ctx 26%) | — |
+| 2026-12-10 | S3b OK fda1fa0 (opus/medium) — S3 cerrada | — |
