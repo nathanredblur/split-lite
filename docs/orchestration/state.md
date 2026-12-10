@@ -4,7 +4,7 @@ What can't be computed from files: who is working now, what to ask the user, and
 pending outside the stories. Keep it short.
 
 ## Workers
-- t88 S1a (opus/medium; launched 2026-12-10 12:38; hc name w-s1a)
+(none)
 
 ## Questions
 
@@ -18,3 +18,4 @@ pending outside the stories. Keep it short.
 | ---- | ---- | ------------ |
 | 2026-12-10 12:38 | auto started | — |
 | 2026-12-10 | S1a OK 30f90c9 (opus/medium, ctx 23%) | 5h 37→42% |
+| 2026-12-10 | S1b OK 0f88ba5 (opus/medium, reused, ctx 32%) | 5h 42→45% |
