@@ -16,8 +16,11 @@ No hay registro público: el administrador crea las cuentas desde `/admin`, como
 
 ```sh
 echo 'ADMIN_PASSWORD=una-contraseña-larga' > .env   # 12 caracteres o más
-docker compose up -d --build
+docker compose up -d
 ```
+
+Usa la imagen publicada `ghcr.io/nathanredblur/split-lite` (amd64 y arm64). Para actualizar:
+`docker compose pull && docker compose up -d`.
 
 El servidor queda en `http://localhost:3000` y la base de datos en `./data/split-lite.db`. Abre
 `http://localhost:3000/admin` (cualquier usuario y la `ADMIN_PASSWORD`) para crear cuentas,
@@ -65,6 +68,14 @@ En la pantalla de inicio escribe la dirección del servidor (por ejemplo
 Las notificaciones push necesitan un proyecto de EAS: ejecuta `npx eas-cli@latest init` en
 `mobile/` y define `EAS_PROJECT_ID` al compilar. Sin él la app funciona, pero sin notificaciones.
 
+## Publicar una versión
+
+1. Sube `version` en `server/package.json` y haz commit.
+2. `git tag v0.2.0 && git push origin v0.2.0` (el tag tiene que coincidir con esa versión).
+
+El workflow [`release.yml`](.github/workflows/release.yml) construye la imagen y la publica en
+GHCR con las etiquetas `0.2.0`, `0.2` y `latest`.
+
 ## Qué cambia respecto a SplitPro
 
 - Usuario y contraseña en lugar de email, Google o Apple. Se añade a amigos por su nombre de usuario.
@@ -73,3 +84,9 @@ Las notificaciones push necesitan un proyecto de EAS: ejecuta `npx eas-cli@lates
 - Sin la web: solo la app móvil, la API y la página de administración.
 - Se mantienen grupos, saldos, liquidaciones, varios pagadores, gastos recurrentes y
   notificaciones push.
+
+## Licencia
+
+MIT, como [SplitPro](https://github.com/oss-apps/split-pro) y
+[split-pro-cloud](https://github.com/oss-apps/split-pro-cloud), de los que parte. Ver
+[LICENSE](LICENSE).
