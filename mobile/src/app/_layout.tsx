@@ -8,12 +8,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Toaster } from '@/components/ui';
+import { registerServiceWorker } from '@/lib/push';
 import { ApiProvider } from '@/providers/ApiProvider';
 import { useSaveLinkWhileSignedOut } from '@/providers/usePendingLink';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
+registerServiceWorker();
 
 // React Native's own dev warning when a native-driven animation (pull to refresh, the large title)
 // ends with no JS listener. Nothing to fix in the app.

@@ -6,6 +6,7 @@
 import { create } from 'zustand';
 
 import { createApiClient, isUnauthorizedError } from '@/lib/authApi';
+import { removePushOnSignOut } from '@/lib/push.web';
 import { serverUrlFromOrigin } from '@/lib/serverUrl';
 import { type SessionCheck, parseSessionUser, userAfterSessionCheck } from '@/lib/sessionUser';
 import { storage } from '@/lib/storage';
@@ -59,6 +60,8 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   signOut: async () => {
     const serverUrl = get().serverUrl ?? getOriginServerUrl();
+    // Needs the session, so it goes first; signing out goes on even if it fails.
+    await removePushOnSignOut().catch(console.warn);
     // The server expires the cookie; without that call it stays valid until it does.
     await createApiClient(serverUrl).auth.logout.mutate().catch(console.warn);
     await get().clearSession();

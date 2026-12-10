@@ -326,9 +326,11 @@
   },
   "notifications": {
     "denied_message": "Izinkan notifikasi Split Lite di Pengaturan.",
+    "denied_message_web": "Izinkan notifikasi untuk situs ini di pengaturan browser.",
     "denied_title": "Notifikasi nonaktif",
     "disabled": "Notifikasi dinonaktifkan",
     "hint": "Pengeluaran baru, pelunasan, dan perubahan kelompok",
+    "install_ios": "Untuk menerima notifikasi di iPhone atau iPad, ketuk Bagikan, lalu “Tambah ke Layar Utama”, dan buka Split Lite dari layar utama.",
     "ok": "OK",
     "open_settings": "Buka Pengaturan",
     "prompt_enable": "Aktifkan",
@@ -337,7 +339,8 @@
     "prompt_title": "Ingin diberi tahu?",
     "title": "Notifikasi",
     "unavailable": "Notifikasi belum disiapkan di build ini",
-    "unsupported": "Tersedia di aplikasi Split Lite di ponsel"
+    "unsupported": "Tersedia di aplikasi Split Lite di ponsel",
+    "unsupported_browser": "Browser ini tidak dapat menerima notifikasi"
   },
   "screens": {
     "balances_empty": "Belum ada saldo",

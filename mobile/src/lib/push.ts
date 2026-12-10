@@ -1,7 +1,7 @@
 /**
  * Expo push notifications: permission, the device's Expo push token and registering it with the
  * API (`user.registerPushToken`). The backend sends `data.url` with a web-style path such as
- * `/expenses/123`; `getPushRoute` maps it to an app route.
+ * `/expenses/123`; `getPushRoute` (`pushRoute.ts`) maps it to an app route.
  *
  * Push requires a native build. Android emulators with Google Play services work too; web and
  * iOS simulators report `unsupported`.
@@ -10,7 +10,6 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
-import { type Href } from 'expo-router';
 import { Platform } from 'react-native';
 import { getServerUrl } from '@/store/authStore';
 
@@ -26,7 +25,9 @@ const ASKED_KEY = 'splitlite.pushAsked';
 
 export const ANDROID_CHANNEL_ID = 'default';
 
-export type PushState = 'unsupported' | 'undetermined' | 'denied' | 'disabled' | 'enabled';
+/** `needsInstall`: web on an iPhone or iPad, where push needs the app on the home screen. */
+export type PushState =
+  'unsupported' | 'needsInstall' | 'undetermined' | 'denied' | 'disabled' | 'enabled';
 
 /** `unavailable` means the build has no EAS project id, so there is no Expo push token. */
 export type EnablePushResult = 'enabled' | 'denied' | 'unsupported' | 'unavailable';
@@ -44,7 +45,10 @@ const getProjectId = (): string | undefined => {
  * A client with an explicit session token. Push calls happen outside React and must use the token
  * they were started with, not whatever the store holds by then.
  */
-const createClient = (sessionToken: string) => {
+const createClient = (sessionToken: string | null) => {
+  if (!sessionToken) {
+    throw new Error('Push: no session token, sign in first.');
+  }
   const serverUrl = getServerUrl();
   if (!serverUrl) {
     throw new Error('Push: no server to register with, sign in first.');
@@ -56,6 +60,9 @@ const readFlag = async (key: string) => '1' === (await storage.getItem(key));
 
 const setFlag = (key: string, value: boolean) =>
   value ? storage.setItem(key, '1') : storage.removeItem(key);
+
+/** Web only (`push.web.ts`): native apps have no service worker. */
+export const registerServiceWorker = () => {};
 
 /** Shows notifications as banners while the app is open too. Call once at startup. */
 export const configurePushHandler = () => {
@@ -104,7 +111,7 @@ export const getPushState = async (): Promise<PushState> => {
   return token && !optedOut ? 'enabled' : 'disabled';
 };
 
-const registerDevice = async (sessionToken: string) => {
+const registerDevice = async (sessionToken: string | null) => {
   const projectId = getProjectId();
 
   if (!projectId) {
@@ -129,7 +136,7 @@ const registerDevice = async (sessionToken: string) => {
 };
 
 /** Asks for permission if needed, then registers this device. Throws if the server call fails. */
-export const enablePush = async (sessionToken: string): Promise<EnablePushResult> => {
+export const enablePush = async (sessionToken: string | null): Promise<EnablePushResult> => {
   if (!isPushSupported()) {
     return 'unsupported';
   }
@@ -156,7 +163,7 @@ export const enablePush = async (sessionToken: string): Promise<EnablePushResult
 };
 
 /** Stops notifications to this device for the signed-in user. Permission stays as it is. */
-export const disablePush = async (sessionToken: string) => {
+export const disablePush = async (sessionToken: string | null) => {
   if (!isPushSupported()) {
     return;
   }
@@ -219,32 +226,3 @@ export const getRegisteredPushToken = () => storage.getItem(TOKEN_KEY);
  * this device registers again only if notifications were on.
  */
 export const forgetRegisteredPushToken = () => storage.removeItem(TOKEN_KEY);
-
-const PUSH_ROUTES: { pattern: RegExp; route: (id: string) => string }[] = [
-  // The web's group expense URL, in case a payload uses it.
-  { pattern: /^\/groups\/\d+\/expenses\/([\w-]+)$/, route: (id) => `/expenses/${id}` },
-  { pattern: /^\/expenses\/([\w-]+)$/, route: (id) => `/expenses/${id}` },
-  { pattern: /^\/groups\/(\d+)$/, route: (id) => `/groups/${id}` },
-  { pattern: /^\/balances\/(\d+)$/, route: (id) => `/balances/${id}` },
-  { pattern: /^\/(activity|groups|balances|account)$/, route: (tab) => `/${tab}` },
-];
-
-/** The app route for a notification's `data.url`, or `null` for anything we don't know. */
-export const getPushRoute = (url: unknown): Href | null => {
-  if ('string' !== typeof url) {
-    return null;
-  }
-
-  // Accept full URLs too (https://split.example.com/groups/5) and drop any query string.
-  const path = url
-    .replace(/^[a-z]+:\/\/[^/]+/i, '')
-    .replace(/[?#].*$/, '')
-    .replace(/\/+$/, '');
-
-  const match = PUSH_ROUTES.map(({ pattern, route }) => {
-    const id = pattern.exec(path)?.[1];
-    return id ? route(id) : null;
-  }).find(Boolean);
-
-  return (match ?? null) as Href | null;
-};

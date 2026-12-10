@@ -336,9 +336,11 @@
   },
   "notifications": {
     "denied_message": "Sta notificaties voor Split Lite toe in Instellingen.",
+    "denied_message_web": "Sta meldingen voor deze site toe in de instellingen van je browser.",
     "denied_title": "Notificaties staan uit",
     "disabled": "Notificaties uitgezet",
     "hint": "Nieuwe uitgaven, vereffeningen en groepswijzigingen",
+    "install_ios": "Voor meldingen op iPhone of iPad tik je op Deel, dan op ‘Zet op beginscherm’, en open je Split Lite vanaf je beginscherm.",
     "ok": "OK",
     "open_settings": "Instellingen openen",
     "prompt_enable": "Aanzetten",
@@ -347,7 +349,8 @@
     "prompt_title": "Meldingen ontvangen?",
     "title": "Notificaties",
     "unavailable": "Notificaties zijn in deze build nog niet ingesteld",
-    "unsupported": "Beschikbaar in de Split Lite-app op een telefoon"
+    "unsupported": "Beschikbaar in de Split Lite-app op een telefoon",
+    "unsupported_browser": "Deze browser kan geen meldingen ontvangen"
   },
   "screens": {
     "balances_empty": "Nog geen saldo's",

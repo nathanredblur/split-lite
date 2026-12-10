@@ -363,9 +363,11 @@
   },
   "notifications": {
     "denied_message": "Permite as notificações do Split Lite nas Definições.",
+    "denied_message_web": "Permita as notificações deste site nas definições do navegador.",
     "denied_title": "As notificações estão desativadas",
     "disabled": "Notificações desativadas",
     "hint": "Novas despesas, acertos de contas e alterações nos grupos",
+    "install_ios": "Para receber notificações no iPhone ou iPad, toque em Partilhar, depois em “Adicionar ao ecrã principal”, e abra o Split Lite a partir do ecrã principal.",
     "ok": "OK",
     "open_settings": "Abrir Definições",
     "prompt_enable": "Ativar",
@@ -374,7 +376,8 @@
     "prompt_title": "Queres ser notificado?",
     "title": "Notificações",
     "unavailable": "As notificações ainda não estão configuradas nesta versão",
-    "unsupported": "Disponível na app Split Lite num telemóvel"
+    "unsupported": "Disponível na app Split Lite num telemóvel",
+    "unsupported_browser": "Este navegador não pode receber notificações"
   },
   "screens": {
     "balances_empty": "Ainda sem saldos",

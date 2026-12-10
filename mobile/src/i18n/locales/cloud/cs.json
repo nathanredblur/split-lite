@@ -362,9 +362,11 @@
   },
   "notifications": {
     "denied_message": "Povolte oznámení pro Split Lite v Nastavení.",
+    "denied_message_web": "Povolte oznámení pro tento web v nastavení prohlížeče.",
     "denied_title": "Oznámení jsou vypnutá",
     "disabled": "Oznámení vypnuta",
     "hint": "Nové výdaje, vyrovnání a změny ve skupinách",
+    "install_ios": "Chcete-li dostávat oznámení na iPhonu nebo iPadu, klepněte na Sdílet, pak na „Přidat na plochu“ a otevřete Split Lite z plochy.",
     "ok": "OK",
     "open_settings": "Otevřít Nastavení",
     "prompt_enable": "Zapnout",
@@ -373,7 +375,8 @@
     "prompt_title": "Dostávat oznámení?",
     "title": "Oznámení",
     "unavailable": "Oznámení v tomto sestavení zatím nejsou nastavená",
-    "unsupported": "K dispozici v aplikaci Split Lite v telefonu"
+    "unsupported": "K dispozici v aplikaci Split Lite v telefonu",
+    "unsupported_browser": "Tento prohlížeč nemůže přijímat oznámení"
   },
   "screens": {
     "balances_empty": "Zatím žádné zůstatky",

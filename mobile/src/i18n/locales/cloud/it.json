@@ -348,9 +348,11 @@
   },
   "notifications": {
     "denied_message": "Consenti le notifiche di Split Lite nelle Impostazioni.",
+    "denied_message_web": "Consenti le notifiche per questo sito nelle impostazioni del browser.",
     "denied_title": "Le notifiche sono disattivate",
     "disabled": "Notifiche disattivate",
     "hint": "Nuove spese, regolamenti e modifiche ai gruppi",
+    "install_ios": "Per ricevere notifiche su iPhone o iPad, tocca Condividi, poi “Aggiungi alla schermata Home”, e apri Split Lite dalla schermata Home.",
     "ok": "OK",
     "open_settings": "Apri Impostazioni",
     "prompt_enable": "Attiva",
@@ -359,7 +361,8 @@
     "prompt_title": "Ricevere notifiche?",
     "title": "Notifiche",
     "unavailable": "Le notifiche non sono ancora configurate in questa versione",
-    "unsupported": "Disponibile nell'app Split Lite su un telefono"
+    "unsupported": "Disponibile nell'app Split Lite su un telefono",
+    "unsupported_browser": "Questo browser non può ricevere notifiche"
   },
   "screens": {
     "balances_empty": "Ancora nessun saldo",

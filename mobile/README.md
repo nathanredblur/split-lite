@@ -55,7 +55,9 @@ src/
     dialogs.ts            confirmAction / showMessage (native Alert, browser dialogs on web)
     navigation.ts         goBackOr(fallback)
     pendingLink.ts        the link opened while signed out, opened after sign-in
-    push.ts               push notifications
+    push.ts               push notifications (Expo); push.web.ts is Web Push via public/sw.js
+    pushRoute.ts          the app route a notification's `url` opens
+    webPush.ts            Web Push logic that needs no browser (tested)
     money.ts              formatMoney / parseMoneyInput
     multiPayerSplit.ts    the add form's several-payers maths
   providers/ApiProvider.tsx   React Query + tRPC, 401 handling, refetch on foreground
@@ -346,3 +348,8 @@ The guard in `app/_layout.tsx` sends signed-out users to sign-in, whatever link 
 `useSaveLinkWhileSignedOut` remembers that link (e.g. `splitlite://join-group?groupId=…`) and
 `useOpenPendingLink` in `(app)/_layout.tsx` opens it once the user signs in.
 Notification taps are read when the signed-in layout mounts, so they also survive sign-in.
+
+On web, `public/sw.js` shows Web Push notifications and, on a tap, focuses the app and posts it the
+notification's `url` (`usePushNotifications.web.ts` navigates). The account switch subscribes with
+the server's VAPID key; in Safari on iOS outside the home screen app it explains how to add it
+instead. Sign-out removes the subscription from the server and the browser.

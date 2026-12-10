@@ -358,7 +358,10 @@
     "unsupported": "Available in the Split Lite app on a phone",
     "unavailable": "Notifications aren't set up in this build yet",
     "failed": "Cannot turn on notifications",
-    "ok": "OK"
+    "ok": "OK",
+    "denied_message_web": "Allow notifications for this site in your browser's settings.",
+    "install_ios": "To get notifications on iPhone or iPad, tap Share, then “Add to Home Screen”, and open Split Lite from your home screen.",
+    "unsupported_browser": "This browser can't receive notifications"
   },
   "expense": {
     "add_title": "Add expense",

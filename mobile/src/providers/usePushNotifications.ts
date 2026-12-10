@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 
 import { api } from '@/lib/api';
 import { hasPendingLink } from '@/lib/pendingLink';
-import { configurePushHandler, getPushRoute, isPushSupported, syncPush } from '@/lib/push';
+import { configurePushHandler, isPushSupported, syncPush } from '@/lib/push';
+import { getPushRoute } from '@/lib/pushRoute';
 import { useAuthStore } from '@/store/authStore';
 
 configurePushHandler();

@@ -336,9 +336,11 @@
   },
   "notifications": {
     "denied_message": "Erlaube Benachrichtigungen für Split Lite in den Einstellungen.",
+    "denied_message_web": "Erlaube Mitteilungen für diese Seite in den Browser-Einstellungen.",
     "denied_title": "Benachrichtigungen sind aus",
     "disabled": "Benachrichtigungen deaktiviert",
     "hint": "Neue Ausgaben, Ausgleiche und Gruppenänderungen",
+    "install_ios": "Für Mitteilungen auf iPhone oder iPad tippe auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne Split Lite vom Home-Bildschirm.",
     "ok": "OK",
     "open_settings": "Einstellungen öffnen",
     "prompt_enable": "Aktivieren",
@@ -347,7 +349,8 @@
     "prompt_title": "Benachrichtigt werden?",
     "title": "Benachrichtigungen",
     "unavailable": "Benachrichtigungen sind in diesem Build noch nicht eingerichtet",
-    "unsupported": "In der Split Lite-App auf dem Handy verfügbar"
+    "unsupported": "In der Split Lite-App auf dem Handy verfügbar",
+    "unsupported_browser": "Dieser Browser kann keine Mitteilungen empfangen"
   },
   "screens": {
     "balances_empty": "Noch keine Salden",

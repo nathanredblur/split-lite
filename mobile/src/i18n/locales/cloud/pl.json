@@ -362,9 +362,11 @@
   },
   "notifications": {
     "denied_message": "Zezwól na powiadomienia Split Lite w Ustawieniach.",
+    "denied_message_web": "Zezwól na powiadomienia dla tej strony w ustawieniach przeglądarki.",
     "denied_title": "Powiadomienia są wyłączone",
     "disabled": "Powiadomienia wyłączone",
     "hint": "Nowe wydatki, rozliczenia i zmiany w grupach",
+    "install_ios": "Aby otrzymywać powiadomienia na iPhonie lub iPadzie, stuknij Udostępnij, potem „Do ekranu początkowego” i otwórz Split Lite z ekranu początkowego.",
     "ok": "OK",
     "open_settings": "Otwórz Ustawienia",
     "prompt_enable": "Włącz",
@@ -373,7 +375,8 @@
     "prompt_title": "Włączyć powiadomienia?",
     "title": "Powiadomienia",
     "unavailable": "Powiadomienia nie są jeszcze skonfigurowane w tej wersji",
-    "unsupported": "Dostępne w aplikacji Split Lite na telefonie"
+    "unsupported": "Dostępne w aplikacji Split Lite na telefonie",
+    "unsupported_browser": "Ta przeglądarka nie może odbierać powiadomień"
   },
   "screens": {
     "balances_empty": "Brak sald",

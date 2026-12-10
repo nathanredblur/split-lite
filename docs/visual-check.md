@@ -47,5 +47,11 @@ claro y en oscuro.
 - Recarga en una ruta interna (p. ej. `/groups/1`): debe abrir esa pantalla, no un 404.
 - Tras salir, la cookie `split_lite_session` desaparece y `/api/trpc/user.me`
   responde 401.
+- Web Push (desde S3): en la cuenta, el interruptor de Notificaciones suscribe el navegador
+  (concede el permiso con `Browser.grantPermissions`). FCM responde 410 a las suscripciones de
+  Chrome headless, así que para probar `sw.js` entrega el push con CDP
+  (`ServiceWorker.deliverPushMessage` con `{"title","body","url"}`) y mira
+  `registration.getNotifications()`. Con el user agent de un iPhone (sin modo standalone) el
+  interruptor no aparece y se explica cómo añadir la app a la pantalla de inicio.
 - Al acabar, para lo que arrancaste (servidor, `http.server`) y borra
   `$TMPDIR/split-lite-check.db*`.

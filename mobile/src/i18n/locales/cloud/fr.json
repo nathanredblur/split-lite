@@ -346,9 +346,11 @@
   },
   "notifications": {
     "denied_message": "Autorise les notifications de Split Lite dans les Réglages.",
+    "denied_message_web": "Autorisez les notifications pour ce site dans les réglages du navigateur.",
     "denied_title": "Les notifications sont désactivées",
     "disabled": "Notifications désactivées",
     "hint": "Nouvelles dépenses, remboursements et changements de groupe",
+    "install_ios": "Pour recevoir des notifications sur iPhone ou iPad, touchez Partager, puis « Sur l’écran d’accueil », et ouvrez Split Lite depuis l’écran d’accueil.",
     "ok": "OK",
     "open_settings": "Ouvrir les Réglages",
     "prompt_enable": "Activer",
@@ -357,7 +359,8 @@
     "prompt_title": "Être notifié ?",
     "title": "Notifications",
     "unavailable": "Les notifications ne sont pas encore configurées dans cette version",
-    "unsupported": "Disponible dans l’appli Split Lite sur un téléphone"
+    "unsupported": "Disponible dans l’appli Split Lite sur un téléphone",
+    "unsupported_browser": "Ce navigateur ne peut pas recevoir de notifications"
   },
   "screens": {
     "balances_empty": "Aucun solde pour l’instant",

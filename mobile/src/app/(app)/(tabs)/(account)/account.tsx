@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { NotificationsSection } from '@/components/account/NotificationsSection';
 import { shareDataExport } from '@/components/account/downloadData';
@@ -149,8 +149,7 @@ const Account = () => {
     >
       <Section>{profile}</Section>
 
-      {/* Web gets its own notifications with Web Push. */}
-      {'web' === Platform.OS ? null : <NotificationsSection />}
+      <NotificationsSection />
 
       <Section
         header={t('account.preferences')}

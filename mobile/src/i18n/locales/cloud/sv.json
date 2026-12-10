@@ -336,9 +336,11 @@
   },
   "notifications": {
     "denied_message": "Tillåt aviseringar för Split Lite i Inställningar.",
+    "denied_message_web": "Tillåt notiser för den här webbplatsen i webbläsarens inställningar.",
     "denied_title": "Aviseringar är avstängda",
     "disabled": "Aviseringar avstängda",
     "hint": "Nya utgifter, kvittningar och gruppändringar",
+    "install_ios": "För notiser på iPhone eller iPad trycker du på Dela, sedan ”Lägg till på hemskärmen”, och öppnar Split Lite från hemskärmen.",
     "ok": "OK",
     "open_settings": "Öppna Inställningar",
     "prompt_enable": "Slå på",
@@ -347,7 +349,8 @@
     "prompt_title": "Vill du få aviseringar?",
     "title": "Aviseringar",
     "unavailable": "Aviseringar är inte konfigurerade i den här versionen än",
-    "unsupported": "Finns i Split Lite-appen på en telefon"
+    "unsupported": "Finns i Split Lite-appen på en telefon",
+    "unsupported_browser": "Den här webbläsaren kan inte ta emot notiser"
   },
   "screens": {
     "balances_empty": "Inga saldon än",

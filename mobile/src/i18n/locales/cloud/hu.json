@@ -342,9 +342,11 @@
   },
   "notifications": {
     "denied_message": "Engedélyezd a Split Lite értesítéseit a Beállításokban.",
+    "denied_message_web": "Engedélyezd az értesítéseket ehhez az oldalhoz a böngésző beállításaiban.",
     "denied_title": "Az értesítések ki vannak kapcsolva",
     "disabled": "Értesítések kikapcsolva",
     "hint": "Új költségek, kiegyenlítések és csoportváltozások",
+    "install_ios": "Az értesítésekhez iPhone-on vagy iPaden koppints a Megosztásra, majd a „Hozzáadás a Főképernyőhöz” lehetőségre, és onnan nyisd meg a Split Lite-ot.",
     "ok": "OK",
     "open_settings": "Beállítások megnyitása",
     "prompt_enable": "Bekapcsolás",
@@ -353,7 +355,8 @@
     "prompt_title": "Kérsz értesítéseket?",
     "title": "Értesítések",
     "unavailable": "Az értesítések ebben a buildben még nincsenek beállítva",
-    "unsupported": "Telefonon a Split Lite appban érhető el"
+    "unsupported": "Telefonon a Split Lite appban érhető el",
+    "unsupported_browser": "Ez a böngésző nem tud értesítéseket fogadni"
   },
   "screens": {
     "balances_empty": "Még nincs egyenleg",
