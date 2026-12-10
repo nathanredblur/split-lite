@@ -20,3 +20,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S1a OK 30f90c9 (opus/medium, ctx 23%) | 5h 37→42% |
 | 2026-12-10 | S1b OK 0f88ba5 (opus/medium, reused, ctx 32%) | 5h 42→45% |
 | 2026-12-10 | S1c OK 2144d43 (opus/medium, ctx 26%) | — |
+| 2026-12-10 | S1d OK 9c83630 (opus/medium, ctx 47%) | — |
