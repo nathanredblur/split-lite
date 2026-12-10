@@ -1,7 +1,7 @@
 services:
   split-lite:
     # Published by .github/workflows/release.yml. Pin a version (e.g. :0.1.0) to update on purpose;
-    # to run your own changes, use `build: ./server` instead.
+    # to run your own changes, use `build: .` instead.
     image: ghcr.io/nathanredblur/split-lite:latest
     restart: unless-stopped
     ports:

@@ -1,0 +1,15 @@
+**/node_modules
+**/.env
+.git
+.github
+.claude
+docs
+data
+server/data
+server/src/generated
+server/web
+mobile/.expo
+mobile/dist
+mobile/web-build
+mobile/ios
+mobile/android

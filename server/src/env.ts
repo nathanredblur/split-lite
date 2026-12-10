@@ -1,4 +1,9 @@
 /** Server settings, read once from the environment. See .env.example for what each one does. */
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** server/, which relative paths in the settings start from. */
+const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 
 const read = (name: string) => process.env[name]?.trim() || undefined;
 
@@ -28,6 +33,8 @@ export const env = {
   ADMIN_PASSWORD: readAdminPassword(),
   /** Set to 1 only when Cloudflare (a tunnel) is the one way in: see src/server/clientAddress.ts. */
   TRUST_CF_CONNECTING_IP: '1' === read('TRUST_CF_CONNECTING_IP'),
+  /** The web app's files (the Expo web export of mobile/), served at /. */
+  WEB_DIR: resolve(SERVER_DIR, read('WEB_DIR') ?? 'web'),
   /** Optional: only needed if push security is turned on in the Expo account. */
   EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN'),
 };

@@ -5,6 +5,9 @@ import { handleAdminRequest } from '~/server/admin/routes';
 import { TRPC_PREFIX, handleTrpcRequest } from '~/server/api/http';
 import { startRecurringRunner } from '~/server/api/services/recurringRunner';
 import { db } from '~/server/db';
+import { createWebHandler } from '~/server/web';
+
+const handleWebRequest = createWebHandler(env.WEB_DIR);
 
 const server = createServer((req, res) => {
   const path = (req.url ?? '/').split('?')[0];
@@ -19,17 +22,8 @@ const server = createServer((req, res) => {
     return;
   }
 
-  if ('/' === path) {
-    res.writeHead(302, { location: '/admin' }).end();
-    return;
-  }
-
   handleAdminRequest(req, res)
-    .then((handled) => {
-      if (!handled) {
-        res.writeHead(404).end();
-      }
-    })
+    .then((handled) => (handled ? undefined : handleWebRequest(req, res)))
     .catch((error: unknown) => {
       console.error(`${req.method} ${path} failed`, error);
       if (!res.headersSent) {
@@ -40,6 +34,7 @@ const server = createServer((req, res) => {
 
 server.listen(env.PORT, () => {
   console.info(`Split Lite server on http://localhost:${env.PORT} (admin page: /admin)`);
+  console.info(`Web app from ${env.WEB_DIR}`);
   startRecurringRunner();
 });
 

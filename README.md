@@ -22,7 +22,8 @@ docker compose up -d
 Usa la imagen publicada `ghcr.io/nathanredblur/split-lite` (amd64 y arm64). Para actualizar:
 `docker compose pull && docker compose up -d`.
 
-El servidor queda en `http://localhost:3000` y la base de datos en `./data/split-lite.db`. Abre
+El servidor queda en `http://localhost:3000`, con la web en `/`, y la base de datos en
+`./data/split-lite.db`. Abre
 `http://localhost:3000/admin` (cualquier usuario y la `ADMIN_PASSWORD`) para crear cuentas,
 cambiar contraseñas o quitar usuarios.
 
@@ -48,8 +49,11 @@ pnpm start                # aplica las migraciones y arranca
 | `DATABASE_URL`           | Archivo SQLite, `file:./data/split-lite.db` por defecto.           |
 | `EXPO_ACCESS_TOKEN`      | Opcional: solo si activas la seguridad de push en tu cuenta Expo.  |
 | `TRUST_CF_CONNECTING_IP` | `1` si la única entrada es Cloudflare Tunnel (ver `.env.example`). |
+| `WEB_DIR`                | Carpeta de la web, `./web` (relativa a `server/`) por defecto.     |
 
-Rutas: `/api/trpc/*` (la API de la app), `/admin` (cuentas) y `/health`.
+Rutas: `/api/trpc/*` (la API de la app), `/admin` (cuentas), `/health` y, en todo lo demás, la
+web. Para servirla sin Docker, constrúyela antes:
+`cd mobile && npx expo export --platform web --output-dir ../server/web`.
 
 Comprobaciones: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test`.
 
