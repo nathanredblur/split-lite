@@ -8,7 +8,6 @@ pending outside the stories. Keep it short.
 
 ## Questions
 
-- Actualizar el compose del home-server a ghcr.io/nathanredblur/split-lite:0.2.0 (publicada 2026-12-10). Lo hace el usuario.
 
 
 - Probar Web Push de punta a punta en el iPhone (no bloquea): con la PWA instalada, activar notificaciones, que otra cuenta añada un gasto y tocar la notificación. En headless no se puede conceder el permiso.

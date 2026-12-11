@@ -27,7 +27,9 @@ SQLite) más `/admin`; `mobile/` es la app Expo (iOS/Android). Este track la con
 - Producción: imagen `ghcr.io/nathanredblur/split-lite`, publicada al subir un tag `vX.Y.Z`
   (`.github/workflows/release.yml`). Corre en el Mac de casa detrás de Cloudflare Tunnel como
   `https://split.nathanredblur.dev` (repo local `~/my-projects/home-server`, carpeta
-  `split-lite/`). No lo toques desde una entrega: el despliegue es de S4.
+  `split-lite/`). No lo toques desde una entrega. Tras cada release, el orquestador actualiza la
+  versión en su `docker-compose.yml` (con copia de `data/` en `data/backups/`), hace
+  `docker compose pull && up -d`, comprueba la URL pública y avisa al usuario para validar.
 
 ## Reglas
 
