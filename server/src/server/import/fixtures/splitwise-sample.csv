@@ -1,0 +1,13 @@
+Date,Description,Category,Cost,Currency,Ana,Ben,Cleo
+
+2024-01-05,Groceries,Groceries,90.00,EUR,60.00,-30.00,-30.00
+2024-01-10,"Dinner, with wine",Dining out,120.00,EUR,-40.00,80.00,-40.00
+2024-01-12,Taxi,Taxi,30.00,EUR,-15.00,0.00,15.00
+2024-01-12,Taxi,Taxi,30.00,EUR,-15.00,0.00,15.00
+2024-01-20,Cabin,Hotel,300.00,EUR,100.00,50.00,-150.00
+2024-01-22,Mystery,Something new,10.00,EUR,-5.00,5.00,0.00
+2024-01-25,Own lunch,General,12.00,EUR,0.00,0.00,0.00
+2024-01-30,Ben paid Ana,Payment,20.00,EUR,-20.00,20.00,0.00
+
+2024-02-01,Total balance, , ,EUR,65.00,125.00,-190.00
+

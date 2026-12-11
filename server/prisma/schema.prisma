@@ -161,6 +161,9 @@ model Expense {
     /// The rule this expense was repeated by, and the local date it stands for (UTC midnight).
     recurringId                 Int?
     occurrenceDate              DateTime?
+    /// Set on expenses imported from a Splitwise export: a hash of the row, so importing the same
+    /// file again into the group adds nothing (see src/server/import/).
+    importKey                   String?
     group                       Group?                 @relation(fields: [groupId], references: [id], onDelete: Cascade)
     paidByUser                  User                   @relation(name: "PaidByUser", fields: [paidBy], references: [id], onDelete: Cascade)
     addedByUser                 User                   @relation(name: "AddedByUser", fields: [addedBy], references: [id], onDelete: Cascade)
@@ -172,6 +175,7 @@ model Expense {
     recurring                   RecurringExpense?      @relation(fields: [recurringId], references: [id], onDelete: SetNull)
 
     @@unique([recurringId, occurrenceDate])
+    @@unique([groupId, importKey])
     @@index([groupId])
     @@index([paidBy])
 }
