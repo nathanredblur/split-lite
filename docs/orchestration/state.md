@@ -16,6 +16,8 @@ pending outside the stories. Keep it short.
 
 ## Friction list
 
+- S5a: `ImportedShare.paid` y `net` se confunden (el saldo es la suma de `net`); falta doc-comment.
+
 - S2a: el icono maskable 512 es el mismo dibujo que el normal (sin zona segura); Android podría recortarlo.
 
 - S1e: el grupo "Trip" de alice muestra "No members in the group yet." estando ella dentro; quizá la lista no cuenta al creador. Sin revisar.
@@ -35,3 +37,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S3a OK 92bdf3e (opus/medium, ctx 26%) | — |
 | 2026-12-10 | S3b OK fda1fa0 (opus/medium) — S3 cerrada | — |
 | 2026-12-10 | S4a OK 997e55b (sonnet/medium) — S4 cerrada, track completo | — |
+| 2026-12-10 | S5a OK bd0303c (opus/medium, ctx 31%) | — |
