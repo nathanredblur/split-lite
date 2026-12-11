@@ -33,6 +33,7 @@ SQLite) más `/admin`; `mobile/` es la app Expo (iOS/Android). Este track la con
 
 ## Reglas
 
+- Servidores de prueba: en un puerto libre (no asumas 3100) y páralos solo por el PID que lanzaste, nunca buscando quién usa el puerto.
 - Una entrega = un commit en `main`, mensaje en inglés, imperativo, ≤72 caracteres. Sin
   atribución a Claude. No hagas push: lo hace el orquestador.
 - La app nativa (iOS/Android) tiene que seguir compilando y comportándose igual. Lo específico de
