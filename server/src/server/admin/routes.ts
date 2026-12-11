@@ -2,7 +2,9 @@ import { timingSafeEqual } from 'node:crypto';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
 
 import { env } from '~/env';
-import { renderAdminPage } from '~/server/admin/page';
+import { listImportGroups, listImportUsers, readExport, runImport } from '~/server/admin/import';
+import { renderPreviewPage, renderUploadPage } from '~/server/admin/importPage';
+import { type AdminMessage, renderAdminPage } from '~/server/admin/page';
 import {
   AdminInputError,
   createUser,
@@ -10,9 +12,14 @@ import {
   removeUser,
   resetPassword,
 } from '~/server/admin/users';
+import { ImportFileError } from '~/server/import/csv';
 import { isSameOrigin } from '~/server/sameOrigin';
 
 const MAX_FORM_BYTES = 16 * 1024;
+/** A Splitwise export of a few thousand rows is a few hundred KB; it posts as form text. */
+const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+const IMPORT_PREVIEW = '/admin/import/preview';
+const IMPORT = '/admin/import';
 
 /** Messages after a change, by the code in the redirect, so no free text goes through the URL. */
 const DONE_MESSAGES: Record<string, string> = {
@@ -38,30 +45,80 @@ const getServerUrl = (req: IncomingMessage) => {
   return `${proto}://${req.headers.host ?? `localhost:${env.PORT}`}`;
 };
 
-const readForm = async (req: IncomingMessage) => {
+const readForm = async (req: IncomingMessage, maxBytes = MAX_FORM_BYTES) => {
   let body = '';
   for await (const chunk of req) {
     body += chunk;
-    if (body.length > MAX_FORM_BYTES) {
-      throw new AdminInputError('The form is too large.');
+    if (body.length > maxBytes) {
+      throw new AdminInputError(`The form is larger than ${maxBytes / 1024} KB.`);
     }
   }
   return new URLSearchParams(body);
 };
 
-const sendPage = async (
-  req: IncomingMessage,
-  res: ServerResponse,
-  status: number,
-  message?: { kind: 'ok' | 'error'; text: string },
-) => {
-  const html = renderAdminPage({ users: await listUsers(), serverUrl: getServerUrl(req), message });
+const sendHtml = (res: ServerResponse, status: number, html: string) => {
   res.writeHead(status, {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
     'x-frame-options': 'DENY',
   });
   res.end(html);
+};
+
+const sendPage = async (
+  req: IncomingMessage,
+  res: ServerResponse,
+  status: number,
+  message?: AdminMessage,
+) => {
+  const html = renderAdminPage({ users: await listUsers(), serverUrl: getServerUrl(req), message });
+  sendHtml(res, status, html);
+};
+
+const isInputError = (error: unknown): error is Error =>
+  error instanceof AdminInputError || error instanceof ImportFileError;
+
+const renderPreview = async (form: URLSearchParams, message?: AdminMessage) =>
+  renderPreviewPage({
+    data: readExport(form.get('csv') ?? ''),
+    form,
+    groups: await listImportGroups(),
+    users: await listImportUsers(),
+    message,
+  });
+
+/** A refused import goes back to its preview, or to the upload form if the file itself is bad. */
+const renderImportError = async (path: string, form: URLSearchParams, message: AdminMessage) => {
+  if (IMPORT === path) {
+    try {
+      return await renderPreview(form, message);
+    } catch (error) {
+      if (!isInputError(error)) {
+        throw error;
+      }
+    }
+  }
+  return renderUploadPage(message);
+};
+
+/** Upload → preview (nothing written) → import, as plain forms carrying the file's text. */
+const handleImport = async (req: IncomingMessage, res: ServerResponse, path: string) => {
+  let form = new URLSearchParams();
+  try {
+    form = await readForm(req, MAX_IMPORT_BYTES);
+    if (IMPORT_PREVIEW === path) {
+      sendHtml(res, 200, await renderPreview(form));
+      return;
+    }
+    const { groupName, added, alreadyImported } = await runImport(form);
+    const text = `Imported into "${groupName}": ${added} added, ${alreadyImported} already there.`;
+    sendHtml(res, 200, renderUploadPage({ kind: 'ok', text }));
+  } catch (error) {
+    if (!isInputError(error)) {
+      throw error;
+    }
+    sendHtml(res, 400, await renderImportError(path, form, { kind: 'error', text: error.message }));
+  }
 };
 
 const runAction = async (path: string, form: URLSearchParams) => {
@@ -100,6 +157,11 @@ export const handleAdminRequest = async (req: IncomingMessage, res: ServerRespon
     return true;
   }
 
+  if ('GET' === req.method && IMPORT === url.pathname) {
+    sendHtml(res, 200, renderUploadPage());
+    return true;
+  }
+
   if ('GET' === req.method && '/admin' === url.pathname) {
     const done = DONE_MESSAGES[url.searchParams.get('done') ?? ''];
     await sendPage(req, res, 200, done ? { kind: 'ok', text: done } : undefined);
@@ -110,6 +172,11 @@ export const handleAdminRequest = async (req: IncomingMessage, res: ServerRespon
   // another one. A post whose Origin isn't this server is refused.
   if ('POST' !== req.method || !isSameOrigin(req.headers, { requireOrigin: false })) {
     res.writeHead('POST' === req.method ? 403 : 404).end();
+    return true;
+  }
+
+  if (IMPORT === url.pathname || IMPORT_PREVIEW === url.pathname) {
+    await handleImport(req, res, url.pathname);
     return true;
   }
 

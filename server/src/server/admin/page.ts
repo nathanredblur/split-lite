@@ -2,7 +2,7 @@ import { type listUsers } from '~/server/admin/users';
 
 type AdminUser = Awaited<ReturnType<typeof listUsers>>[number];
 
-const escapeHtml = (value: string) =>
+export const escapeHtml = (value: string) =>
   value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -35,8 +35,40 @@ const STYLE = `
   .removed { color: var(--muted); text-decoration: line-through; }
   .message { padding: 10px 14px; border-radius: 8px; margin: 16px 0; }
   .message.ok { background: #0d948822; } .message.error { background: #dc262622; }
+  select, textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: 8px; background: transparent; color: inherit; }
+  form.stack { display: grid; gap: 12px; max-width: 480px; }
+  form.stack label { display: grid; gap: 4px; }
+  dl.summary { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+  dl.summary dt { color: var(--muted); }
+  td.amount { text-align: right; font-variant-numeric: tabular-nums; }
   @media (max-width: 640px) { form.create { grid-template-columns: 1fr; } }
 `;
+
+export type AdminMessage = { kind: 'ok' | 'error'; text: string };
+
+/** The document every admin page shares: head, styles and the message after an action. */
+export const renderShell = ({
+  title,
+  message,
+  body,
+}: {
+  title: string;
+  message?: AdminMessage | undefined;
+  body: string;
+}) => `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <style>${STYLE}</style>
+</head>
+<body>
+  ${message ? `<div class="message ${message.kind}" role="status">${escapeHtml(message.text)}</div>` : ''}
+  ${body}
+</body>
+</html>`;
 
 const renderUserRow = (user: AdminUser) => {
   if (user.deletedAt) {
@@ -74,20 +106,14 @@ export const renderAdminPage = ({
 }: {
   users: AdminUser[];
   serverUrl: string;
-  message?: { kind: 'ok' | 'error'; text: string } | undefined;
-}) => `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Split Lite admin</title>
-  <style>${STYLE}</style>
-</head>
-<body>
-  <h1>Split Lite</h1>
+  message?: AdminMessage | undefined;
+}) =>
+  renderShell({
+    title: 'Split Lite admin',
+    message,
+    body: `<h1>Split Lite</h1>
   <p class="hint">In the app, sign in with the server URL <code>${escapeHtml(serverUrl)}</code>
     and a username and password from this page.</p>
-  ${message ? `<div class="message ${message.kind}" role="status">${escapeHtml(message.text)}</div>` : ''}
 
   <h2>New account</h2>
   <form class="create" method="post" action="/admin/users">
@@ -108,5 +134,8 @@ export const renderAdminPage = ({
   </table>`
       : '<p class="hint">No accounts yet. Create the first one above.</p>'
   }
-</body>
-</html>`;
+
+  <h2>Import from Splitwise</h2>
+  <p class="hint">Bring a group's history and balances from a Splitwise CSV export.
+    <a href="/admin/import">Import a CSV</a></p>`,
+  });
