@@ -49,7 +49,7 @@ const renderGroupPicker = (groups: ImportGroup[], form: URLSearchParams) => {
   const chosen = form.get('group') ?? NEW_GROUP;
   const groupOptions = groups.map((group) => {
     const members = group.groupUsers.map(({ user }) => user.username).join(', ');
-    return option(group.id, `${group.name} (${members})`, String(group.id) === chosen);
+    return option(group.id, `${group.name} #${group.id} (${members})`, String(group.id) === chosen);
   });
   return `<label>Group
       <select name="group">

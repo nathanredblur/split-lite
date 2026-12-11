@@ -96,7 +96,9 @@ describe('Splitwise import in /admin', () => {
 
     const first = await post('/admin/import', form);
     expect(first.status).toBe(200);
-    expect(first.html).toContain('Imported into &quot;Cabin&quot;: 7 added, 0 already there.');
+    expect(first.html).toMatch(
+      /Imported into &quot;Cabin&quot; \(group #\d+\): 7 added, 0 already/,
+    );
 
     const group = await db.group.findFirstOrThrow({
       where: { name: 'Cabin', groupUsers: { some: { userId: userIds[0] } } },
@@ -107,6 +109,46 @@ describe('Splitwise import in /admin', () => {
     const again = await post('/admin/import', { ...form, group: `${group.id}` });
     expect(again.html).toContain(': 0 added, 7 already there.');
     expect(await balancesOf(group.id, userIds)).toEqual([6500, 12500, -19000]);
+  });
+
+  it('redirects after importing, so reloading the result imports nothing again', async () => {
+    const { mapping } = await setUp();
+    const form = { csv: SAMPLE, group: 'new', groupName: 'Reload', ...mapping };
+
+    const response = await fetch(`${baseUrl}/admin/import`, {
+      method: 'POST',
+      headers: { authorization: auth, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(form),
+      redirect: 'manual',
+    });
+    expect(response.status).toBe(303);
+    const location = response.headers.get('location') ?? '';
+    expect(location).toMatch(/^\/admin\/import\?group=\d+&added=7&already=0$/);
+
+    const groups = await db.group.count();
+    const expenses = await db.expense.count();
+    for (const _ of [1, 2]) {
+      const reload = await fetch(`${baseUrl}${location}`, { headers: { authorization: auth } });
+      expect(await reload.text()).toContain('7 added, 0 already there.');
+    }
+    expect(await db.group.count()).toBe(groups);
+    expect(await db.expense.count()).toBe(expenses);
+  });
+
+  it('tells apart groups of the same name by their id', async () => {
+    const { userIds } = await setUp();
+    const owner = userIds[0] ?? 0;
+    const twins = await Promise.all(
+      [1, 2].map((n) =>
+        db.group.create({ data: { name: 'Twin', publicId: `twin-${owner}-${n}`, userId: owner } }),
+      ),
+    );
+
+    const { html } = await post('/admin/import/preview', { csv: SAMPLE });
+
+    for (const twin of twins) {
+      expect(html).toContain(`>Twin #${twin.id} (`);
+    }
   });
 
   it('keeps the preview and creates no group when the mapping is wrong', async () => {

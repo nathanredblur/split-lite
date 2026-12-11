@@ -2,7 +2,14 @@ import { timingSafeEqual } from 'node:crypto';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
 
 import { env } from '~/env';
-import { listImportGroups, listImportUsers, readExport, runImport } from '~/server/admin/import';
+import {
+  describeImportResult,
+  listImportGroups,
+  listImportUsers,
+  readExport,
+  runImport,
+  toResultQuery,
+} from '~/server/admin/import';
 import { renderPreviewPage, renderUploadPage } from '~/server/admin/importPage';
 import { type AdminMessage, renderAdminPage } from '~/server/admin/page';
 import {
@@ -110,9 +117,9 @@ const handleImport = async (req: IncomingMessage, res: ServerResponse, path: str
       sendHtml(res, 200, await renderPreview(form));
       return;
     }
-    const { groupName, added, alreadyImported } = await runImport(form);
-    const text = `Imported into "${groupName}": ${added} added, ${alreadyImported} already there.`;
-    sendHtml(res, 200, renderUploadPage({ kind: 'ok', text }));
+    // Redirect, so reloading the result page can't post the import (and a new group) again.
+    const query = toResultQuery(await runImport(form));
+    res.writeHead(303, { location: `${IMPORT}?${query}` }).end();
   } catch (error) {
     if (!isInputError(error)) {
       throw error;
@@ -158,7 +165,8 @@ export const handleAdminRequest = async (req: IncomingMessage, res: ServerRespon
   }
 
   if ('GET' === req.method && IMPORT === url.pathname) {
-    sendHtml(res, 200, renderUploadPage());
+    const done = await describeImportResult(url.searchParams);
+    sendHtml(res, 200, renderUploadPage(done ? { kind: 'ok', text: done } : undefined));
     return true;
   }
 

@@ -113,12 +113,34 @@ export const runImport = async (form: URLSearchParams) => {
 
   try {
     const result = await importSplitwiseExport({ groupId: group.id, data, userIds, addedBy });
-    const { name } = await db.group.findUniqueOrThrow({ where: { id: group.id } });
-    return { ...result, groupName: name };
+    return { ...result, groupId: group.id };
   } catch (error) {
     if (isNew) {
       await db.group.delete({ where: { id: group.id } });
     }
     throw error;
   }
+};
+
+/** The query of the page an import redirects to: numbers only, so no free text goes in the URL. */
+export const toResultQuery = (result: Awaited<ReturnType<typeof runImport>>) =>
+  new URLSearchParams({
+    group: `${result.groupId}`,
+    added: `${result.added}`,
+    already: `${result.alreadyImported}`,
+  }).toString();
+
+/** The message for the result page, or undefined when the query is not an import result. */
+export const describeImportResult = async (query: URLSearchParams) => {
+  const [groupId, added, already] = ['group', 'added', 'already'].map((key) =>
+    Number(query.get(key) ?? Number.NaN),
+  );
+  if (![groupId, added, already].every(Number.isSafeInteger)) {
+    return undefined;
+  }
+  const group = await db.group.findUnique({ where: { id: groupId }, select: { name: true } });
+  if (!group) {
+    return undefined;
+  }
+  return `Imported into "${group.name}" (group #${groupId}): ${added} added, ${already} already there.`;
 };
