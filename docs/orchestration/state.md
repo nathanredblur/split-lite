@@ -38,3 +38,4 @@ pending outside the stories. Keep it short.
 | 2026-12-10 | S3b OK fda1fa0 (opus/medium) — S3 cerrada | — |
 | 2026-12-10 | S4a OK 997e55b (sonnet/medium) — S4 cerrada, track completo | — |
 | 2026-12-10 | S5a OK bd0303c (opus/medium, ctx 31%) | — |
+| 2026-12-10 | S5b OK a73f7cf + fixes fadacf8 (opus/medium) — S5 cerrada | — |
